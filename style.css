@@ -3995,32 +3995,51 @@ section {
         flex: 1;
     }
 
-    /* Compact Navbar: small Create Journey button & clearly visible Menu (☰) */
+    /* Compact Navbar: full TravelBharat logo visible + small Create Journey + Menu (☰) */
     .navbar {
-        padding: 10px 12px !important;
+        padding: 8px 10px !important;
+        gap: 6px !important;
+    }
+
+    .logo-container {
+        gap: 6px !important;
+    }
+
+    .logo-crest {
+        width: 28px !important;
+        height: 28px !important;
+    }
+
+    .logo-crest span {
+        font-size: 0.9rem !important;
     }
 
     .navbar>div:last-child {
-        gap: 8px !important;
+        gap: 6px !important;
         flex-shrink: 0;
     }
 
     .logo-text {
-        font-size: 0.98rem !important;
+        font-size: 0.86rem !important;
+        letter-spacing: -0.3px !important;
+    }
+
+    .logo-text b {
+        letter-spacing: 0.3px !important;
     }
 
     .navbar .btn-gold {
-        padding: 6px 9px !important;
-        font-size: 0.62rem !important;
-        letter-spacing: 0.2px !important;
-        gap: 4px !important;
+        padding: 5px 8px !important;
+        font-size: 0.58rem !important;
+        letter-spacing: 0.1px !important;
+        gap: 3px !important;
     }
 
     .menu-toggle {
         display: flex !important;
-        width: 36px !important;
-        height: 36px !important;
-        font-size: 1.15rem !important;
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 1.1rem !important;
         flex-shrink: 0;
     }
 }
