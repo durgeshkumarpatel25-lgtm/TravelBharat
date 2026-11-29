@@ -3098,12 +3098,15 @@ section {
     .ai-planner-grid {
         grid-template-columns: 1fr;
     }
+
     .ai-form-row {
         grid-template-columns: 1fr;
     }
+
     .ai-dossier {
         padding: 24px 18px;
     }
+
     .ai-day-card {
         flex-direction: column;
         gap: 12px;
@@ -3135,7 +3138,7 @@ section {
     #backToTop,
     .prestige-marquee,
     section:not(.planner-section),
-    .planner-section > .section-header,
+    .planner-section>.section-header,
     .planner-container,
     .no-print {
         display: none !important;
@@ -3214,6 +3217,7 @@ section {
    MOBILE RESPONSIVE WITH FULL DESKTOP LUXURY AESTHETIC
    ========================================================================== */
 @media (max-width: 768px) {
+
     .glass-panel,
     .glass-card,
     .planner-container,
@@ -3397,6 +3401,7 @@ section {
 
 
 @media (max-width: 600px) {
+
     html,
     body {
         overflow-x: hidden;
@@ -3463,6 +3468,7 @@ section {
 }
 
 @media (max-width: 400px) {
+
     .grid-container,
     .ai-places-grid {
         gap: 8px;
@@ -3943,6 +3949,7 @@ section {
    MOBILE: 1 PLACE PER ROW + COMPACT CREATE JOURNEY + VISIBLE MENU
    ========================================================================== */
 @media (max-width: 768px) {
+
     .grid-container,
     .ai-places-grid {
         grid-template-columns: 1fr !important;
@@ -3993,7 +4000,7 @@ section {
         padding: 10px 12px !important;
     }
 
-    .navbar > div:last-child {
+    .navbar>div:last-child {
         gap: 8px !important;
         flex-shrink: 0;
     }
