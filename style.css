@@ -2645,3 +2645,505 @@ section {
         gap: 1rem;
     }
 }
+
+
+/* ==========================================================================
+   AI BUDGET JOURNEY ARCHITECT & PREPARED DOSSIER STYLES
+   ========================================================================== */
+
+.ai-planner-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 2.5rem;
+    align-items: start;
+}
+
+.ai-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.ai-input-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.ai-input,
+.ai-select {
+    width: 100%;
+    padding: 13px 16px;
+    background: rgba(5, 8, 17, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-md);
+    color: var(--text-pure);
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ai-input:focus,
+.ai-select:focus {
+    border-color: var(--gold-accent);
+    box-shadow: 0 0 0 3px rgba(229, 184, 105, 0.16);
+}
+
+.ai-select option {
+    background: #0b1120;
+    color: #f8fafc;
+}
+
+.ai-quick-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.ai-pill-btn {
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.ai-pill-btn:hover {
+    border-color: var(--gold-accent);
+    color: var(--gold-primary);
+    background: rgba(229, 184, 105, 0.14);
+}
+
+.ai-submit-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 16px 24px;
+    font-size: 0.98rem;
+}
+
+.ai-live-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+}
+
+.ai-metric-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ai-metric-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+}
+
+.ai-metric-val {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gold-primary);
+}
+
+/* Same-Page Prepared AI Dossier */
+.ai-result-wrapper {
+    max-width: 1200px;
+    margin: 2.5rem auto 0;
+}
+
+.ai-dossier {
+    background: rgba(16, 25, 46, 0.85);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--gold-border);
+    border-radius: var(--radius-xl);
+    padding: 42px;
+    box-shadow: var(--shadow-lux), var(--shadow-glow);
+}
+
+.ai-dossier-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 2rem;
+    flex-wrap: wrap;
+    padding-bottom: 1.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 1.75rem;
+}
+
+.ai-dossier-title {
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    color: var(--text-pure);
+    margin-bottom: 8px;
+}
+
+.ai-dossier-summary {
+    color: var(--text-secondary);
+    max-width: 680px;
+    line-height: 1.7;
+    font-size: 0.95rem;
+}
+
+.ai-download-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ai-action-btn {
+    padding: 11px 18px;
+    font-size: 0.85rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ai-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 2rem;
+}
+
+.ai-stat-pill {
+    background: rgba(5, 8, 17, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ai-stat-k {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+}
+
+.ai-stat-v {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-pure);
+}
+
+.ai-block {
+    margin-top: 2.25rem;
+}
+
+.ai-block-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 1.15rem;
+}
+
+.ai-block-head h4 {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    color: var(--text-pure);
+}
+
+.ai-block-sub {
+    font-size: 0.82rem;
+    color: var(--gold-accent);
+    font-weight: 600;
+}
+
+.ai-stacked-bar {
+    display: flex;
+    height: 16px;
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+    margin-bottom: 1.25rem;
+}
+
+.ai-budget-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+}
+
+.ai-budget-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: var(--radius-md);
+    padding: 14px;
+}
+
+.ai-budget-item .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-top: 5px;
+    flex-shrink: 0;
+}
+
+.ai-budget-item .b-label {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.ai-budget-item .b-val {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-pure);
+    margin: 2px 0;
+}
+
+.ai-budget-item .b-note {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
+.ai-places-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+}
+
+.ai-place-card {
+    background: rgba(5, 8, 17, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.ai-place-card img {
+    width: 100%;
+    height: 155px;
+    object-fit: cover;
+}
+
+.ai-place-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+}
+
+.ai-place-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--gold-accent);
+    font-weight: 700;
+}
+
+.ai-place-body h5 {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    color: var(--text-pure);
+}
+
+.ai-place-body p {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    flex: 1;
+}
+
+.ai-place-cost {
+    font-size: 0.8rem;
+    color: var(--emerald-regal);
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ai-itinerary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ai-day-card {
+    display: flex;
+    gap: 18px;
+    background: rgba(5, 8, 17, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    align-items: flex-start;
+}
+
+.ai-day-badge {
+    background: var(--gold-grad);
+    color: var(--bg-void);
+    font-weight: 800;
+    font-size: 0.82rem;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+}
+
+.ai-day-content {
+    flex: 1;
+}
+
+.ai-day-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.ai-day-top h5 {
+    font-family: var(--font-heading);
+    font-size: 1.08rem;
+    color: var(--text-pure);
+}
+
+.ai-day-cost {
+    font-weight: 700;
+    color: var(--emerald-regal);
+    font-size: 0.9rem;
+}
+
+.ai-day-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    margin-bottom: 10px;
+}
+
+.ai-day-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.ai-essentials-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+}
+
+.ai-essential-card {
+    background: rgba(5, 8, 17, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    padding: 18px;
+}
+
+.ai-essential-card h5 {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    color: var(--gold-primary);
+    margin-bottom: 12px;
+}
+
+.ai-essential-card ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ai-check-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    line-height: 1.45;
+}
+
+.ai-check-label input[type="checkbox"] {
+    margin-top: 3px;
+    accent-color: var(--gold-accent);
+    cursor: pointer;
+}
+
+@media (max-width: 960px) {
+    .ai-planner-grid {
+        grid-template-columns: 1fr;
+    }
+    .ai-form-row {
+        grid-template-columns: 1fr;
+    }
+    .ai-dossier {
+        padding: 24px 18px;
+    }
+    .ai-day-card {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #aiResultSection,
+    #aiResultSection * {
+        visibility: visible;
+    }
+    #aiResultSection {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background: #ffffff !important;
+        color: #111827 !important;
+    }
+    .ai-dossier {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+    }
+    .ai-dossier h3,
+    .ai-dossier h4,
+    .ai-dossier h5,
+    .ai-dossier .ai-stat-v,
+    .ai-dossier .b-val {
+        color: #0f172a !important;
+    }
+    .ai-dossier p,
+    .ai-dossier .ai-day-slots,
+    .ai-dossier .ai-check-label,
+    .ai-dossier .b-note {
+        color: #334155 !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+}

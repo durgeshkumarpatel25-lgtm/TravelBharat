@@ -530,7 +530,7 @@ function calculatePlanner() {
     const priceEl = document.getElementById("previewPrice");
     const btnEl = document.getElementById("plannerInquireBtn");
 
-    if (!titleEl) return;
+    if (!titleEl || !btnEl) return;
 
     badgeEl.innerText = `${preset.badge} • ${plannerState.duration} Days`;
     titleEl.innerText = preset.title;
