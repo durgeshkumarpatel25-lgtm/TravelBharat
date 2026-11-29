@@ -894,6 +894,18 @@ function renderAIPlanResult(plan) {
                     `}).join("")}
                 </div>
 
+                <!-- SUBMIT & FINALIZE DAY-BY-DAY HOTELS WITHIN BUDGET -->
+                <div class="ai-finalize-bar no-print">
+                    <div>
+                        <strong>Ready with your Day-by-Day Hotels?</strong>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 2px;">Submit to lock your final trip plan &amp; auto-balance costs strictly within your ₹${plan.budget.toLocaleString("en-IN")} budget.</p>
+                    </div>
+                    <button type="button" class="btn-gold ai-action-btn" onclick="finalizeBudgetTrip()">
+                        <span>✦ Submit &amp; Finalize Budget Trip</span>
+                        <span>→</span>
+                    </button>
+                </div>
+
                 <!-- FINAL CONFIRMED TRIP PLAN & COST SUMMARY -->
                 <div class="ai-final-summary-card" id="aiFinalTripSummary">
                     <!-- Populated live by recalculateFinalTripSummary() -->
@@ -930,7 +942,115 @@ function renderAIPlanResult(plan) {
 
 function onDayHotelChange(dayIdx, optionValue) {
     selectedDayHotels[dayIdx] = parseInt(optionValue, 10);
+    if (currentAIPlan) {
+        currentAIPlan.isFinalized = false;
+        currentAIPlan.optimizationNote = "";
+    }
     recalculateFinalTripSummary();
+}
+
+function finalizeBudgetTrip() {
+    if (!currentAIPlan || !Array.isArray(currentAIPlan.itinerary)) return;
+    const plan = currentAIPlan;
+    const targetBudget = plan.budget;
+    const adjustedDays = [];
+
+    const calcTotals = () => {
+        let hTotal = 0;
+        let rTotal = 0;
+        let fTotal = 0;
+        plan.itinerary.forEach((day, idx) => {
+            const cIdx = selectedDayHotels[idx] !== undefined ? selectedDayHotels[idx] : -1;
+            const opt = cIdx >= 0 && day.hotelOptions ? day.hotelOptions[cIdx] : null;
+            hTotal += opt ? (opt.pricePerNight || 0) : 0;
+            rTotal += day.travelCost || 0;
+            fTotal += day.foodAndActivityCost || 0;
+        });
+        return { hTotal, rTotal, fTotal, grand: hTotal + rTotal + fTotal };
+    };
+
+    let totals = calcTotals();
+
+    // Step 1: If over budget, optimize transit & food/activities down to smart budget minimums
+    if (totals.grand > targetBudget) {
+        const minTravelPerDay = 300;
+        const minFoodActPerDay = 450;
+        const neededReduction = totals.grand - targetBudget;
+        const reducibleTravel = Math.max(0, totals.rTotal - minTravelPerDay * plan.itinerary.length);
+        const reducibleFood = Math.max(0, totals.fTotal - minFoodActPerDay * plan.itinerary.length);
+        const totalReducible = reducibleTravel + reducibleFood;
+
+        if (totalReducible > 0) {
+            const ratio = Math.min(1, neededReduction / totalReducible);
+            plan.itinerary.forEach((day) => {
+                const tCut = Math.round(Math.max(0, (day.travelCost || 0) - minTravelPerDay) * ratio);
+                const fCut = Math.round(Math.max(0, (day.foodAndActivityCost || 0) - minFoodActPerDay) * ratio);
+                if (tCut > 0) {
+                    day.travelCost = Math.max(minTravelPerDay, (day.travelCost || 0) - tCut);
+                    day.transitMode = "Budget Rail / Bus / Shared Auto";
+                }
+                if (fCut > 0) {
+                    day.foodAndActivityCost = Math.max(minFoodActPerDay, (day.foodAndActivityCost || 0) - fCut);
+                }
+            });
+        }
+        totals = calcTotals();
+    }
+
+    // Step 2: If still over budget, step down expensive per-day hotels to fit strictly within targetBudget
+    let guard = 0;
+    while (totals.grand > targetBudget && guard < plan.itinerary.length * 4) {
+        guard++;
+        let bestDayToStepDown = -1;
+        let maxSaving = 0;
+
+        plan.itinerary.forEach((day, idx) => {
+            const cIdx = selectedDayHotels[idx];
+            if (cIdx > 0 && day.hotelOptions && day.hotelOptions[cIdx]) {
+                const curPrice = day.hotelOptions[cIdx].pricePerNight || 0;
+                const nextPrice = day.hotelOptions[cIdx - 1].pricePerNight || 0;
+                const saving = curPrice - nextPrice;
+                if (saving > maxSaving) {
+                    maxSaving = saving;
+                    bestDayToStepDown = idx;
+                }
+            }
+        });
+
+        if (bestDayToStepDown !== -1) {
+            selectedDayHotels[bestDayToStepDown] -= 1;
+            const selEl = document.getElementById(`dayHotelSelect-${bestDayToStepDown}`);
+            if (selEl) selEl.value = String(selectedDayHotels[bestDayToStepDown]);
+            adjustedDays.push(`Day ${bestDayToStepDown + 1}`);
+            totals = calcTotals();
+        } else {
+            // If even lowest hotel tier exceeds budget, cap non-hotel costs proportionally so grand <= budget
+            const remainingForNonHotel = Math.max(0, targetBudget - totals.hTotal);
+            const currentNonHotel = Math.max(1, totals.rTotal + totals.fTotal);
+            const scale = Math.min(1, remainingForNonHotel / currentNonHotel);
+            plan.itinerary.forEach((day) => {
+                day.travelCost = Math.floor((day.travelCost || 0) * scale);
+                day.foodAndActivityCost = Math.floor((day.foodAndActivityCost || 0) * scale);
+            });
+            break;
+        }
+    }
+
+    totals = calcTotals();
+    plan.isFinalized = true;
+    if (adjustedDays.length > 0) {
+        const uniqueDays = [...new Set(adjustedDays)].join(", ");
+        plan.optimizationNote = `AI Budget Optimizer adjusted stays on ${uniqueDays} & transit options so your final trip stays 100% within your ₹${targetBudget.toLocaleString("en-IN")} budget.`;
+    } else {
+        const saved = Math.max(0, targetBudget - totals.grand);
+        plan.optimizationNote = `Confirmed! All your chosen per-day hotels & route costs fit strictly within your ₹${targetBudget.toLocaleString("en-IN")} budget (Buffer/Savings: ₹${saved.toLocaleString("en-IN")}).`;
+    }
+
+    recalculateFinalTripSummary();
+    const summaryEl = document.getElementById("aiFinalTripSummary");
+    if (summaryEl) {
+        summaryEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
 }
 
 function focusDayHotelOnMap(dayIdx) {
@@ -993,7 +1113,9 @@ function recalculateFinalTripSummary() {
         summaryEl.innerHTML = `
             <div class="ai-final-head">
                 <div>
-                    <span class="gold-badge" style="margin-bottom:6px;">✦ Final Confirmed Trip Plan</span>
+                    <span class="gold-badge" style="margin-bottom:6px;">
+                        ${plan.isFinalized ? "✓ Finalized & Budget-Verified Trip Plan" : "✦ Live Trip Cost Preview"}
+                    </span>
                     <h4>Complete Cost &amp; Stay Summary</h4>
                 </div>
                 <span class="ai-budget-status ${withinBudget ? "ok" : "warn"}">
@@ -1002,6 +1124,8 @@ function recalculateFinalTripSummary() {
                         : `⚠ Over Budget by ₹${Math.abs(diff).toLocaleString("en-IN")}`}
                 </span>
             </div>
+
+            ${plan.optimizationNote ? `<div class="ai-optimization-banner">✦ ${escapeHTML(plan.optimizationNote)}</div>` : ""}
 
             <div class="ai-final-metrics">
                 <div class="ai-final-box">

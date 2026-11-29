@@ -3591,3 +3591,41 @@ section {
         font-size: 15px;
     }
 }
+
+
+.ai-finalize-bar {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: rgba(229, 184, 105, 0.1);
+    border: 1px solid var(--gold-accent);
+    border-radius: var(--radius-md);
+    padding: 18px 22px;
+}
+
+.ai-finalize-bar strong {
+    color: var(--gold-primary);
+    font-size: 1rem;
+}
+
+.ai-optimization-banner {
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #a7f3d0;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
+@media (max-width: 768px) {
+    .ai-finalize-bar {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+}
