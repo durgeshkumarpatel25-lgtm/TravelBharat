@@ -1275,6 +1275,15 @@ function recalculateFinalTripSummary() {
                     </div>
                 `).join("")}
             </div>
+
+            <div class="ai-download-actions no-print" style="margin-top: 1.25rem; justify-content: flex-end;">
+                <button type="button" class="btn-gold ai-action-btn" onclick="downloadAIChartPNG()">
+                    <span>⬇ Download Final Trip (Image)</span>
+                </button>
+                <button type="button" class="btn-outline ai-action-btn" onclick="window.print()">
+                    <span>🖨️ Download Final Trip (PDF)</span>
+                </button>
+            </div>
         `;
     }
 
@@ -1372,10 +1381,17 @@ function downloadAIChartPNG() {
     // Budget Breakdown Section
     ctx.fillStyle = "#f5d089";
     ctx.font = "bold 18px sans-serif";
-    ctx.fillText("BUDGET ALLOCATION CHART", 50, 200);
+    const ft = plan.finalTotals;
+    ctx.fillText(ft ? "FINALIZED BUDGET & HOTEL / ROUTE BREAKDOWN" : "BUDGET ALLOCATION CHART", 50, 200);
 
     const b = plan.budgetBreakdown;
-    const items = [
+    const items = ft ? [
+        { label: "Hotels", val: ft.totalHotelCost, color: "#e5b869" },
+        { label: "Route/Transit", val: ft.totalRouteCost, color: "#38bdf8" },
+        { label: "Food & Entry", val: ft.totalFoodActCost, color: "#10b981" },
+        { label: "Grand Total", val: ft.grandTotal, color: "#818cf8" },
+        { label: "Savings", val: Math.max(0, ft.diff), color: "#f43f5e" }
+    ] : [
         { label: "Stay", val: b.stay, color: "#e5b869" },
         { label: "Transport", val: b.transport, color: "#38bdf8" },
         { label: "Food", val: b.food, color: "#10b981" },

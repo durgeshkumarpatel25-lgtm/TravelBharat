@@ -3111,44 +3111,101 @@ section {
 }
 
 @media print {
-    body * {
-        visibility: hidden;
+    @page {
+        size: A4;
+        margin: 12mm;
     }
+
+    html,
+    body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #111827 !important;
+        overflow: visible !important;
+        height: auto !important;
+    }
+
+    body::after {
+        display: none !important;
+    }
+
+    header,
+    footer,
+    .whatsapp-float,
+    #backToTop,
+    .prestige-marquee,
+    section:not(.planner-section),
+    .planner-section > .section-header,
+    .planner-container,
+    .no-print {
+        display: none !important;
+    }
+
+    .planner-section {
+        display: block !important;
+        position: static !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        border: none !important;
+    }
+
     #aiResultSection,
-    #aiResultSection * {
-        visibility: visible;
-    }
-    #aiResultSection {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-        margin: 0;
-        padding: 0;
+    .ai-result-wrapper {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
         background: #ffffff !important;
         color: #111827 !important;
     }
-    .ai-dossier {
+
+    .ai-dossier,
+    .ai-final-summary-card,
+    .ai-day-card,
+    .ai-place-card,
+    .ai-essential-card,
+    .ai-budget-item,
+    .ai-stat-pill,
+    .ai-final-box,
+    .ai-final-row,
+    .ai-route-strip {
         background: #ffffff !important;
         color: #111827 !important;
         border: 1px solid #cbd5e1 !important;
         box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        break-inside: avoid;
+        page-break-inside: avoid;
     }
+
     .ai-dossier h3,
     .ai-dossier h4,
     .ai-dossier h5,
+    .ai-dossier strong,
     .ai-dossier .ai-stat-v,
-    .ai-dossier .b-val {
+    .ai-dossier .b-val,
+    .ai-dossier .ai-final-box strong {
         color: #0f172a !important;
+        -webkit-text-fill-color: #0f172a !important;
     }
+
     .ai-dossier p,
+    .ai-dossier span,
     .ai-dossier .ai-day-slots,
     .ai-dossier .ai-check-label,
     .ai-dossier .b-note {
         color: #334155 !important;
     }
-    .no-print {
-        display: none !important;
+
+    .gold-badge,
+    .ai-day-badge {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border: 1px solid #94a3b8 !important;
     }
 }
 
