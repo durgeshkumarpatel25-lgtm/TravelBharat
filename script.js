@@ -174,6 +174,12 @@ function renderStates(data) {
         ? STATES_DIRECTORY
         : [];
 
+    // Sync Hero / Filter State Counter from single source of truth
+    const allStatesTab = document.getElementById("allStatesTab");
+    if (allStatesTab && baseList.length > 0) {
+        allStatesTab.innerText = `✨ All States (${baseList.length})`;
+    }
+
     // Calculate place counts from current data
     const countsMap = {};
     (data || []).forEach(p => {
@@ -409,36 +415,57 @@ function toggleWishlist(e, placeName) {
     handleDockSearch();
 }
 
-// 🔹 QUICK-VIEW MODAL CONTROLLER
+// 🔹 QUICK-VIEW MODAL CONTROLLER (Conditionally Rendered Only When Active)
 function openQuickModal(placeName) {
     const place = places.find(p => (p.name || "").toLowerCase() === placeName.toLowerCase());
-    if (!place) return;
-
     const modal = document.getElementById("quickModal");
-    const img = document.getElementById("modalImg");
-    const title = document.getElementById("modalTitle");
-    const loc = document.getElementById("modalLocation");
-    const cat = document.getElementById("modalCategory");
-    const desc = document.getElementById("modalDesc");
-    const season = document.getElementById("modalSeason");
-    const rating = document.getElementById("modalRating");
-    const deepLink = document.getElementById("modalDeepLink");
-    const waLink = document.getElementById("modalWaLink");
+    if (!place || !modal) return;
 
     const capitalizedTitle = (place.title || place.name || "").split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
     const stateStr = (place.state || "India").toUpperCase();
     const cityStr = place.city ? `${place.city}, ` : "";
+    const imgSrc = (typeof getPlaceImage === 'function') ? getPlaceImage(place) : (place.image || "images/jaisalmer.jpg");
+    const categoryStr = (place.category || "Luxury Heritage").toUpperCase();
+    const descStr = place.description || "Discover the quintessential majesty of Bharat through private concierge arrangements.";
+    const seasonStr = place.bestTime || "October to March";
+    const ratingStr = `★ ${(place.rating || 4.95).toFixed(2)}`;
+    const deepHref = `place.html?name=${encodeURIComponent(place.name || '')}`;
+    const waHref = `https://wa.me/917489771078?text=${encodeURIComponent(`Hello TravelBharat! I wish to inquire about a luxury voyage to ${capitalizedTitle} (${stateStr}).`)}`;
 
-    img.src = (typeof getPlaceImage === 'function') ? getPlaceImage(place) : (place.image || "images/jaisalmer.jpg");
-    title.innerText = capitalizedTitle;
-    loc.innerText = `📍 ${cityStr}${stateStr}`;
-    cat.innerText = (place.category || "Luxury Heritage").toUpperCase();
-    desc.innerText = place.description || "Discover the quintessential majesty of Bharat through private concierge arrangements.";
-    season.innerText = place.bestTime || "October to March";
-    rating.innerText = `★ ${(place.rating || 4.95).toFixed(2)}`;
+    modal.innerHTML = `
+        <div class="modal-container" id="modalContainer" onclick="event.stopPropagation()">
+            <button class="modal-close-btn" onclick="closeQuickModal()">&times;</button>
+            <img src="${imgSrc}" id="modalImg" alt="${capitalizedTitle}" class="modal-hero-img">
+            <div class="modal-body">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span class="gold-badge">${categoryStr}</span>
+                    <span style="color: var(--gold-primary); font-weight: 700; font-size: 0.9rem;">${ratingStr}</span>
+                </div>
+                <h2 style="font-family: var(--font-heading); font-size: 2.2rem; color: var(--text-pure); margin-bottom: 6px;">${capitalizedTitle}</h2>
+                <p style="color: var(--gold-accent); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 20px;">📍 ${cityStr}${stateStr}</p>
+                <p style="color: var(--text-secondary); line-height: 1.8; font-size: 1rem; margin-bottom: 25px;">${descStr}</p>
 
-    deepLink.href = `place.html?name=${encodeURIComponent(place.name || '')}`;
-    waLink.href = `https://wa.me/917489771078?text=Hello TravelBharat! I wish to inquire about a luxury voyage to ${encodeURIComponent(capitalizedTitle)} (${stateStr}).`;
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px;">
+                    <div style="background: rgba(255,255,255,0.04); padding: 15px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.06);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Prime Season</div>
+                        <div style="font-weight: 700; color: var(--text-pure); font-size: 0.95rem; margin-top: 4px;">${seasonStr}</div>
+                    </div>
+                    <div style="background: rgba(255,255,255,0.04); padding: 15px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.06);">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Curator Assessment</div>
+                        <div style="font-weight: 700; color: var(--emerald-regal); font-size: 0.95rem; margin-top: 4px;">Top 1% Luxury Asset</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                    <button type="button" id="modalMakeTripBtn" class="btn-gold" style="flex: 1; justify-content: center;">✦ Make a Trip Here</button>
+                    <a href="${deepHref}" class="btn-outline" style="flex: 1; text-align: center; justify-content: center; text-decoration: none;">Explore Guide →</a>
+                    <a href="${waHref}" target="_blank" rel="noopener noreferrer" class="btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                        <span>💬 WhatsApp</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    `;
 
     const makeTripBtn = document.getElementById("modalMakeTripBtn");
     if (makeTripBtn) {
@@ -457,7 +484,10 @@ function openQuickModal(placeName) {
 function closeQuickModal(e) {
     if (e && e.target && e.target.id === "modalContainer") return;
     const modal = document.getElementById("quickModal");
-    if (modal) modal.classList.remove("active");
+    if (modal) {
+        modal.classList.remove("active");
+        modal.innerHTML = "";
+    }
     document.body.style.overflow = "";
 }
 

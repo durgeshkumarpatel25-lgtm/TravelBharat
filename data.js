@@ -184,6 +184,24 @@ function getStateConfig(stateKey) {
     }) || null;
 }
 
+// Unified Pan-India State List for AI Planner & Regional Selectors (Single Source of Truth)
+const AI_ADDITIONAL_STATES = [
+    { id: "maharashtra", name: "Maharashtra", icon: "🏰" },
+    { id: "tamil nadu", name: "Tamil Nadu", icon: "🛕" },
+    { id: "karnataka", name: "Karnataka", icon: "🐘" },
+    { id: "gujarat", name: "Gujarat", icon: "🦁" },
+    { id: "west bengal", name: "West Bengal", icon: "🎭" },
+    { id: "sikkim", name: "Sikkim", icon: "🌸" },
+    { id: "assam", name: "Assam", icon: "🦏" },
+    { id: "delhi", name: "Delhi NCR", icon: "🏛️" },
+    { id: "andaman & nicobar", name: "Andaman & Nicobar", icon: "🐠" }
+];
+
+const UNIFIED_INDIA_STATES = [
+    ...STATES_DIRECTORY.map(st => ({ id: st.id, name: st.name, icon: st.icon || "📍" })),
+    ...AI_ADDITIONAL_STATES
+];
+
 const INITIAL_PLACES = [
     {
         "_id": "6a030db0de75ed1c4f55b05a",

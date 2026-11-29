@@ -3629,3 +3629,12 @@ section {
         text-align: center;
     }
 }
+
+
+.ai-pill-btn.disabled,
+.ai-pill-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+    text-decoration: line-through;
+}

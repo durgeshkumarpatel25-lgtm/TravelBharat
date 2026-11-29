@@ -63,22 +63,139 @@ const CATEGORY_LABELS = {
     couple: "Couple & Honeymoon"
 };
 
-// Initialize live preview listeners on DOM load
+const HOTEL_TIER_MIN_DAILY = {
+    auto: 1200,
+    budget: 1200,
+    comfort: 2500,
+    boutique: 5500,
+    luxury: 12000
+};
+
+// Initialize live preview, unified states, constraints & URL query prefill on DOM load
 document.addEventListener("DOMContentLoaded", () => {
-    ["aiTravelerName", "aiCategory", "aiDays", "aiBudget", "aiState"].forEach(id => {
+    populateUnifiedStateDropdown();
+    applyPlannerQueryParams();
+
+    ["aiTravelerName", "aiCategory", "aiDays", "aiBudget", "aiState", "aiHotelTier", "aiIncludeHotels"].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
-            el.addEventListener("input", updateAILivePreview);
-            el.addEventListener("change", updateAILivePreview);
+            el.addEventListener("input", () => {
+                enforceHotelBudgetConstraints();
+                updateAILivePreview();
+            });
+            el.addEventListener("change", () => {
+                enforceHotelBudgetConstraints();
+                updateAILivePreview();
+            });
         }
     });
+
+    enforceHotelBudgetConstraints();
     updateAILivePreview();
 });
+
+function populateUnifiedStateDropdown() {
+    const stateSelect = document.getElementById("aiState");
+    if (!stateSelect) return;
+
+    const list = (typeof UNIFIED_INDIA_STATES !== "undefined" && Array.isArray(UNIFIED_INDIA_STATES))
+        ? UNIFIED_INDIA_STATES
+        : (typeof STATES_DIRECTORY !== "undefined" ? STATES_DIRECTORY : []);
+
+    // Keep first Pan-India option, rebuild rest from single source of truth
+    stateSelect.innerHTML = `<option value="india">🇮🇳 All India (Pan-India Best Match)</option>`;
+    list.forEach(st => {
+        const opt = document.createElement("option");
+        opt.value = st.id;
+        opt.textContent = `${st.icon || "📍"} ${st.name}`;
+        stateSelect.appendChild(opt);
+    });
+}
+
+function enforceHotelBudgetConstraints() {
+    const days = Math.max(1, parseInt(document.getElementById("aiDays")?.value, 10) || 5);
+    const includeHotels = (document.getElementById("aiIncludeHotels")?.value || "yes") === "yes";
+    const hotelTier = document.getElementById("aiHotelTier")?.value || "auto";
+    const budgetEl = document.getElementById("aiBudget");
+    const hintEl = document.getElementById("aiBudgetConstraintHint");
+
+    const minDaily = includeHotels ? (HOTEL_TIER_MIN_DAILY[hotelTier] || 1200) : 1000;
+    const minTotal = minDaily * days;
+
+    if (budgetEl) {
+        budgetEl.min = minTotal;
+        const currentVal = parseInt(budgetEl.value, 10) || 0;
+        if (currentVal < minTotal) {
+            budgetEl.value = minTotal;
+        }
+    }
+
+    // Disable incompatible low-budget preset pills for selected hotel tier & duration
+    document.querySelectorAll(".ai-budget-pill").forEach(btn => {
+        const presetVal = parseInt(btn.getAttribute("data-budget"), 10) || 0;
+        if (presetVal < minTotal) {
+            btn.disabled = true;
+            btn.classList.add("disabled");
+            btn.title = `Requires at least ₹${minTotal.toLocaleString("en-IN")} for ${days} days (${hotelTier} stay)`;
+        } else {
+            btn.disabled = false;
+            btn.classList.remove("disabled");
+            btn.title = "";
+        }
+    });
+
+    if (hintEl) {
+        if (includeHotels && hotelTier !== "auto") {
+            hintEl.style.display = "block";
+            hintEl.innerText = `Minimum budget for ${days} ${days === 1 ? "day" : "days"} with ${hotelTier.toUpperCase()} stay: ₹${minTotal.toLocaleString("en-IN")} (₹${minDaily.toLocaleString("en-IN")}/day)`;
+        } else {
+            hintEl.style.display = "none";
+        }
+    }
+}
+
+function applyPlannerQueryParams() {
+    const params = new URLSearchParams(window.location.search);
+    const cat = params.get("category");
+    const hotel = params.get("hotel");
+    if (cat) {
+        const catEl = document.getElementById("aiCategory");
+        if (catEl && [...catEl.options].some(o => o.value === cat)) {
+            catEl.value = cat;
+        }
+    }
+    if (hotel) {
+        const hotelEl = document.getElementById("aiHotelTier");
+        if (hotelEl && [...hotelEl.options].some(o => o.value === hotel)) {
+            hotelEl.value = hotel;
+        }
+    }
+}
+
+function prefillPlannerFromService(event, category, hotelTier) {
+    if (event) event.preventDefault();
+    const catEl = document.getElementById("aiCategory");
+    const hotelEl = document.getElementById("aiHotelTier");
+    if (catEl && category) catEl.value = category;
+    if (hotelEl && hotelTier) hotelEl.value = hotelTier;
+
+    const url = new URL(window.location.href);
+    if (category) url.searchParams.set("category", category);
+    if (hotelTier) url.searchParams.set("hotel", hotelTier);
+    url.hash = "planner";
+    window.history.replaceState({}, "", url.toString());
+
+    enforceHotelBudgetConstraints();
+    updateAILivePreview();
+    const plannerEl = document.getElementById("planner");
+    if (plannerEl) plannerEl.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
 function setAIDays(days) {
     const el = document.getElementById("aiDays");
     if (el) {
         el.value = days;
+        enforceHotelBudgetConstraints();
         updateAILivePreview();
     }
 }
@@ -86,7 +203,8 @@ function setAIDays(days) {
 function setAIBudget(amount) {
     const el = document.getElementById("aiBudget");
     if (el) {
-        el.value = amount;
+        const minVal = parseInt(el.min, 10) || 1500;
+        el.value = Math.max(amount, minVal);
         updateAILivePreview();
     }
 }
@@ -97,6 +215,8 @@ function toggleHotelTierVisibility() {
     if (grp) {
         grp.style.display = inc === "yes" ? "flex" : "none";
     }
+    enforceHotelBudgetConstraints();
+    updateAILivePreview();
 }
 
 function startTripForPlace(placeTitle, stateName, categoryName) {

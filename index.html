@@ -188,7 +188,7 @@
     <!-- REGION FILTER BAR & CONTROLS -->
     <div class="states-filter-bar reveal active">
         <div class="state-filter-tabs" id="stateFilterTabs">
-            <button class="state-tab active" onclick="filterStateRegion('all', this)">✨ All States (12)</button>
+            <button class="state-tab active" id="allStatesTab" onclick="filterStateRegion('all', this)">✨ All States</button>
             <button class="state-tab" onclick="filterStateRegion('himalayan', this)">🏔️ Himalayan Peaks</button>
             <button class="state-tab" onclick="filterStateRegion('heritage', this)">👑 Royal Heritage</button>
             <button class="state-tab" onclick="filterStateRegion('coastal', this)">🌴 Coastal & Backwaters</button>
@@ -308,34 +308,13 @@
                         </div>
                     </div>
 
-                    <!-- 4. State or All India -->
+                    <!-- 4. State or All India (Populated from single source of truth in data.js) -->
                     <div class="ai-input-group">
                         <label for="aiState" class="planner-step-label">
                             <span>04</span> State / Region (or All India)
                         </label>
                         <select id="aiState" class="ai-select" required>
                             <option value="india">🇮🇳 All India (Pan-India Best Match)</option>
-                            <option value="rajasthan">👑 Rajasthan</option>
-                            <option value="kerala">🌴 Kerala</option>
-                            <option value="goa">🏖️ Goa</option>
-                            <option value="himachal pradesh">🏔️ Himachal Pradesh</option>
-                            <option value="uttarakhand">🕉️ Uttarakhand</option>
-                            <option value="ladakh">❄️ Ladakh</option>
-                            <option value="uttar pradesh">🕌 Uttar Pradesh</option>
-                            <option value="madhya pradesh">🐅 Madhya Pradesh</option>
-                            <option value="meghalaya">🌧️ Meghalaya</option>
-                            <option value="jammu & kashmir">⛰️ Jammu &amp; Kashmir</option>
-                            <option value="odisha">🌊 Odisha</option>
-                            <option value="chhattisgarh">🌿 Chhattisgarh</option>
-                            <option value="maharashtra">🏰 Maharashtra</option>
-                            <option value="tamil nadu">🛕 Tamil Nadu</option>
-                            <option value="karnataka">🐘 Karnataka</option>
-                            <option value="gujarat">🦁 Gujarat</option>
-                            <option value="west bengal">🎭 West Bengal</option>
-                            <option value="sikkim">🌸 Sikkim</option>
-                            <option value="assam">🦏 Assam</option>
-                            <option value="delhi">🏛️ Delhi NCR</option>
-                            <option value="andaman & nicobar">🐠 Andaman &amp; Nicobar</option>
                         </select>
                     </div>
                 </div>
@@ -347,12 +326,13 @@
                     </label>
                     <input type="number" id="aiBudget" class="ai-input" min="1500" step="500" value="25000" placeholder="e.g., 25000" required>
                     <div class="ai-quick-pills">
-                        <button type="button" class="ai-pill-btn" onclick="setAIBudget(10000)">₹10,000 (Budget)</button>
-                        <button type="button" class="ai-pill-btn" onclick="setAIBudget(25000)">₹25,000 (Comfort)</button>
-                        <button type="button" class="ai-pill-btn" onclick="setAIBudget(50000)">₹50,000 (Premium)</button>
-                        <button type="button" class="ai-pill-btn" onclick="setAIBudget(100000)">₹1,00,000 (Luxury)</button>
-                        <button type="button" class="ai-pill-btn" onclick="setAIBudget(250000)">₹2,50,000 (Royal)</button>
+                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="10000" onclick="setAIBudget(10000)">₹10,000 (Budget)</button>
+                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="25000" onclick="setAIBudget(25000)">₹25,000 (Comfort)</button>
+                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="50000" onclick="setAIBudget(50000)">₹50,000 (Premium)</button>
+                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="100000" onclick="setAIBudget(100000)">₹1,00,000 (Luxury)</button>
+                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="250000" onclick="setAIBudget(250000)">₹2,50,000 (Royal)</button>
                     </div>
+                    <small id="aiBudgetConstraintHint" style="color: var(--gold-accent); font-size: 0.76rem; margin-top: 6px; display: none;"></small>
                 </div>
 
                 <!-- 6. Optional Hotel & Map Suggestion -->
@@ -519,41 +499,8 @@
     </div>
 </section>
 
-<!-- DESTINATION QUICK VIEW MODAL -->
-<div class="modal-backdrop" id="quickModal" onclick="closeQuickModal(event)">
-    <div class="modal-container" id="modalContainer" onclick="event.stopPropagation()">
-        <button class="modal-close-btn" onclick="closeQuickModal()">&times;</button>
-        <img src="" id="modalImg" alt="Destination Preview" class="modal-hero-img">
-        <div class="modal-body">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <span class="gold-badge" id="modalCategory">Heritage</span>
-                <span style="color: var(--gold-primary); font-weight: 700; font-size: 0.9rem;" id="modalRating">★ 4.98</span>
-            </div>
-            <h2 id="modalTitle" style="font-family: var(--font-heading); font-size: 2.2rem; color: var(--text-pure); margin-bottom: 6px;">Title</h2>
-            <p id="modalLocation" style="color: var(--gold-accent); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; margin-bottom: 20px;">Location</p>
-            <p id="modalDesc" style="color: var(--text-secondary); line-height: 1.8; font-size: 1rem; margin-bottom: 25px;">Description text...</p>
-            
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px;">
-                <div style="background: rgba(255,255,255,0.04); padding: 15px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.06);">
-                    <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Prime Season</div>
-                    <div id="modalSeason" style="font-weight: 700; color: var(--text-pure); font-size: 0.95rem; margin-top: 4px;">Oct - Mar</div>
-                </div>
-                <div style="background: rgba(255,255,255,0.04); padding: 15px; border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.06);">
-                    <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">Curator Assessment</div>
-                    <div style="font-weight: 700; color: var(--emerald-regal); font-size: 0.95rem; margin-top: 4px;">Top 1% Luxury Asset</div>
-                </div>
-            </div>
-
-            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                <button type="button" id="modalMakeTripBtn" class="btn-gold" style="flex: 1; justify-content: center;">✦ Make a Trip Here</button>
-                <a href="#" id="modalDeepLink" class="btn-outline" style="flex: 1; text-align: center; justify-content: center; text-decoration: none;">Explore Guide →</a>
-                <a href="#" id="modalWaLink" target="_blank" class="btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-                    <span>💬 WhatsApp</span>
-                </a>
-            </div>
-        </div>
-    </div>
-</div>
+<!-- DESTINATION QUICK VIEW MODAL (Conditionally Rendered When Active) -->
+<div class="modal-backdrop" id="quickModal" onclick="closeQuickModal(event)"></div>
 
 <!-- MASTER FOOTER -->
 <footer class="main-footer" id="about">
@@ -582,11 +529,11 @@
         <div>
             <h4 class="footer-title">Elite Services</h4>
             <ul class="footer-links">
-                <li><a href="#planner">Private Aviation Charter</a></li>
-                <li><a href="#planner">Palace Buyout Services</a></li>
-                <li><a href="#planner">Spiritual Char Dham Flights</a></li>
-                <li><a href="#planner">VIP Wildlife Expeditions</a></li>
-                <li><a href="#planner">Diplomatic Protocol Security</a></li>
+                <li><a href="?category=adventure&hotel=luxury#planner" onclick="prefillPlannerFromService(event, 'adventure', 'luxury')">Private Aviation Charter</a></li>
+                <li><a href="?category=heritage&hotel=luxury#planner" onclick="prefillPlannerFromService(event, 'heritage', 'luxury')">Palace Buyout Services</a></li>
+                <li><a href="?category=spiritual&hotel=boutique#planner" onclick="prefillPlannerFromService(event, 'spiritual', 'boutique')">Spiritual Char Dham Flights</a></li>
+                <li><a href="?category=nature&hotel=boutique#planner" onclick="prefillPlannerFromService(event, 'nature', 'boutique')">VIP Wildlife Expeditions</a></li>
+                <li><a href="?category=couple&hotel=luxury#planner" onclick="prefillPlannerFromService(event, 'couple', 'luxury')">Diplomatic Protocol Security</a></li>
             </ul>
         </div>
 
@@ -603,10 +550,10 @@
     <div class="footer-bottom">
         <p>© 2026 TravelBharat Elite. Handcrafted for Sovereign Excellence. All Rights Reserved.</p>
         <div class="social-links">
-            <a href="#" class="social-link" title="Instagram">IG</a>
-            <a href="#" class="social-link" title="X / Twitter">TW</a>
-            <a href="#" class="social-link" title="LinkedIn">IN</a>
-            <a href="#" class="social-link" title="YouTube">YT</a>
+            <a href="https://www.instagram.com/incredibleindia/" target="_blank" rel="noopener noreferrer" class="social-link" title="Instagram">IG</a>
+            <a href="https://x.com/incredibleindia" target="_blank" rel="noopener noreferrer" class="social-link" title="X / Twitter">TW</a>
+            <a href="https://www.linkedin.com/" target="_blank" rel="noopener noreferrer" class="social-link" title="LinkedIn">IN</a>
+            <a href="https://www.youtube.com/@incredibleindia" target="_blank" rel="noopener noreferrer" class="social-link" title="YouTube">YT</a>
         </div>
     </div>
 </footer>
