@@ -350,21 +350,6 @@
                     </div>
                 </div>
 
-                <!-- 6. Optional User Gemini API Key -->
-                <div class="ai-input-group" style="margin-bottom: 1.5rem;">
-                    <label for="aiUserGeminiKey" class="planner-step-label">
-                        <span>🔑</span> Your Gemini API Key (Optional)
-                    </label>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <input type="password" id="aiUserGeminiKey" class="ai-input" placeholder="Paste your Gemini API key (AIza...) to power live LLM" autocomplete="off">
-                        <button type="button" class="ai-pill-btn" onclick="toggleGeminiKeyVisibility()" title="Show/Hide Key" style="white-space: nowrap; padding: 10px 14px;">👁️</button>
-                        <button type="button" class="ai-pill-btn" onclick="clearUserGeminiKey()" title="Clear Saved Key" style="white-space: nowrap; padding: 10px 14px;">✕</button>
-                    </div>
-                    <small style="color: var(--text-muted); font-size: 0.74rem; margin-top: 6px;">
-                        Saved only in your browser's localStorage. Leave blank to use the built-in ML/NLP planner.
-                    </small>
-                </div>
-
                 <button type="submit" id="aiGenerateBtn" class="btn-gold ai-submit-btn">
                     <span>✦ Generate AI Budget Journey</span>
                     <span>→</span>
