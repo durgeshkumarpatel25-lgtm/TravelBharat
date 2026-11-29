@@ -164,12 +164,18 @@ async function handleAIPlanSubmit(e) {
 
     let plan = null;
 
-    // 1. Try optional live AI backend if reachable
-    if (typeof CONFIG !== "undefined" && CONFIG.BASE_URL) {
+    // 1. Try Python ML/NLP/LLM Microservice first, then Node backend, then client fallback
+    const aiEndpoints = [];
+    if (typeof CONFIG !== "undefined") {
+        if (CONFIG.AI_URL) aiEndpoints.push(`${CONFIG.AI_URL}/api/ai-plan`);
+        if (CONFIG.BASE_URL) aiEndpoints.push(`${CONFIG.BASE_URL}/api/ai-plan`);
+    }
+
+    for (const endpoint of aiEndpoints) {
         try {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), 3500);
-            const res = await fetch(`${CONFIG.BASE_URL}/api/ai-plan`, {
+            const res = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ name, category, days, budget, state }),
@@ -178,12 +184,13 @@ async function handleAIPlanSubmit(e) {
             clearTimeout(timer);
             if (res.ok) {
                 const data = await res.json();
-                if (data && data.source === "gemini-ai" && data.plan) {
+                if (data && data.plan && (data.source === "gemini-ai" || String(data.source).startsWith("python-ml-nlp"))) {
                     plan = normalizeBackendPlan(data.plan, { name, category, days, budget, state });
+                    break;
                 }
             }
         } catch (err) {
-            // Silently fall back to built-in AI engine
+            // Try next endpoint or fall back to built-in engine
         }
     }
 
