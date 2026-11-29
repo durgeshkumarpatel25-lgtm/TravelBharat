@@ -3,6 +3,7 @@
 // ==========================================================================
 
 let currentAIPlan = null;
+let selectedHotelName = null;
 
 // Extended India States Catalog (covers STATES_DIRECTORY + popular Indian states)
 const INDIA_EXTENDED_PLACES = {
@@ -89,6 +90,14 @@ function setAIBudget(amount) {
     }
 }
 
+function toggleHotelTierVisibility() {
+    const inc = document.getElementById("aiIncludeHotels")?.value || "yes";
+    const grp = document.getElementById("aiHotelTierGroup");
+    if (grp) {
+        grp.style.display = inc === "yes" ? "flex" : "none";
+    }
+}
+
 function getBudgetTier(dailyBudget) {
     if (dailyBudget < 2500) {
         return {
@@ -154,6 +163,10 @@ async function handleAIPlanSubmit(e) {
     const days = Math.max(1, Math.min(30, parseInt(document.getElementById("aiDays")?.value, 10) || 5));
     const budget = Math.max(1500, parseInt(document.getElementById("aiBudget")?.value, 10) || 25000);
     const state = document.getElementById("aiState")?.value || "india";
+    const includeHotels = (document.getElementById("aiIncludeHotels")?.value || "yes") === "yes";
+    const hotelTier = document.getElementById("aiHotelTier")?.value || "auto";
+
+    selectedHotelName = null;
 
     const btn = document.getElementById("aiGenerateBtn");
     const originalBtnHTML = btn ? btn.innerHTML : "";
@@ -178,7 +191,7 @@ async function handleAIPlanSubmit(e) {
             const res = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, category, days, budget, state }),
+                body: JSON.stringify({ name, category, days, budget, state, includeHotels, hotelTier }),
                 signal: controller.signal
             });
             clearTimeout(timer);
@@ -196,7 +209,12 @@ async function handleAIPlanSubmit(e) {
 
     // 2. Built-in Intelligent AI Budget Engine (always works offline & online)
     if (!plan) {
-        plan = buildSmartAIPlan({ name, category, days, budget, state });
+        plan = buildSmartAIPlan({ name, category, days, budget, state, includeHotels, hotelTier });
+    } else {
+        plan.includeHotels = includeHotels;
+        if (includeHotels && (!plan.suggestedHotels || plan.suggestedHotels.length === 0)) {
+            plan.suggestedHotels = buildFallbackHotels(plan.suggestedPlaces, plan.budgetBreakdown.stay, days, hotelTier);
+        }
     }
 
     currentAIPlan = plan;
@@ -234,6 +252,8 @@ function normalizeBackendPlan(raw, input) {
             ...p,
             image: typeof getPlaceImage === "function" ? getPlaceImage({ name: p.title, title: p.title, state: p.state, category: p.category }) : "images/tajmahal.jpg"
         })),
+        includeHotels: input.includeHotels !== false,
+        suggestedHotels: raw.suggestedHotels || [],
         itinerary: raw.itinerary || [],
         essentials: raw.essentials || buildPackingEssentials(input.state, input.category, input.days)
     };
@@ -330,7 +350,35 @@ function getCandidatePlaces(state, category) {
     return unique;
 }
 
-function buildSmartAIPlan({ name, category, days, budget, state }) {
+function buildFallbackHotels(suggestedPlaces, stayBudget, days, hotelTier) {
+    const perNight = Math.max(700, Math.round(stayBudget / Math.max(1, days)));
+    const tierMap = {
+        budget: "Budget Hostel / Homestay",
+        comfort: "3★ Comfort Hotel",
+        boutique: "4★ Boutique Heritage",
+        luxury: "5★ Luxury Palace"
+    };
+    const typeLabel = tierMap[hotelTier] || (perNight < 2500 ? "Budget Hostel / Homestay" : perNight < 5500 ? "3★ Comfort Hotel" : "4★ Heritage Resort");
+
+    return (suggestedPlaces || []).slice(0, 4).map(p => {
+        const city = p.city || p.state || "India";
+        const stateTitle = p.state || "India";
+        const name = perNight >= 2500 ? `The ${city} ${typeLabel.split(" ")[0]} Retreat` : `${city} Traveler's Homestay`;
+        return {
+            name,
+            nearPlace: p.title,
+            city,
+            state: stateTitle,
+            type: typeLabel,
+            pricePerNight: perNight,
+            rating: Math.min(4.95, Number(((p.rating || 4.8) - 0.08).toFixed(2))),
+            amenities: "Free Wi-Fi • Breakfast Included • Near Sightseeing Hub",
+            mapQuery: `hotels near ${p.title}, ${city}, ${stateTitle}, India`
+        };
+    });
+}
+
+function buildSmartAIPlan({ name, category, days, budget, state, includeHotels = true, hotelTier = "auto" }) {
     const dailyBudget = Math.round(budget / days);
     const tier = getBudgetTier(dailyBudget);
     const stateLabel = formatStateLabel(state);
@@ -392,6 +440,7 @@ function buildSmartAIPlan({ name, category, days, budget, state }) {
     }
 
     const essentials = buildPackingEssentials(state, category, days);
+    const suggestedHotels = includeHotels ? buildFallbackHotels(selectedPlaces, breakdown.stay, days, hotelTier) : [];
 
     return {
         travelerName: name,
@@ -404,9 +453,11 @@ function buildSmartAIPlan({ name, category, days, budget, state }) {
         stateLabel,
         tierName: tier.name,
         tier,
+        includeHotels,
         summary: `Namaste ${name}! Our AI Concierge has crafted a ${days}-day ${categoryLabel} journey across ${stateLabel} tailored to your ₹${budget.toLocaleString("en-IN")} budget (${tier.name} tier at ₹${dailyBudget.toLocaleString("en-IN")}/day).`,
         budgetBreakdown: breakdown,
         suggestedPlaces: selectedPlaces,
+        suggestedHotels,
         itinerary,
         essentials
     };
@@ -606,11 +657,58 @@ function renderAIPlanResult(plan) {
                                 <h5>${escapeHTML(p.title)}</h5>
                                 <p>${escapeHTML(p.reason)}</p>
                                 <div class="ai-place-cost">Est. Activity &amp; Local Transit: <strong>₹${(p.estimatedCost || 0).toLocaleString("en-IN")}</strong></div>
+                                ${plan.includeHotels !== false ? `<button type="button" class="ai-pill-btn" style="margin-top:8px; width:100%;" onclick="focusMapLocation('${escapeHTML((p.title + ' ' + (p.city || '') + ' ' + p.state).replace(/'/g, ''))}')">📍 View on Map</button>` : ""}
                             </div>
                         </div>
                     `).join("")}
                 </div>
             </div>
+
+            ${(plan.includeHotels !== false && plan.suggestedHotels && plan.suggestedHotels.length > 0) ? `
+            <!-- 2B. AI SUGGESTED HOTELS & INTERACTIVE MAP -->
+            <div class="ai-block">
+                <div class="ai-block-head">
+                    <h4>🏨 AI Suggested Hotels &amp; Interactive Map</h4>
+                    <span class="ai-block-sub">Stays near your places • ₹${Math.round(b.stay / Math.max(1, plan.days)).toLocaleString("en-IN")}/night budget</span>
+                </div>
+
+                <div class="ai-map-wrapper no-print">
+                    <div class="ai-map-bar">
+                        <span id="aiMapLabel">📍 Showing: ${escapeHTML(plan.suggestedHotels[0].mapQuery || (plan.suggestedPlaces[0]?.title + ", " + plan.stateLabel))}</span>
+                        <a id="aiMapExternalLink" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(plan.suggestedHotels[0].mapQuery || plan.stateLabel)}" target="_blank" class="ai-pill-btn" style="text-decoration:none;">Open in Google Maps ↗</a>
+                    </div>
+                    <iframe
+                        id="aiMapFrame"
+                        class="ai-map-iframe"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        src="https://maps.google.com/maps?q=${encodeURIComponent(plan.suggestedHotels[0].mapQuery || plan.stateLabel)}&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                        title="TravelBharat Interactive Hotel & Place Map">
+                    </iframe>
+                </div>
+
+                <div class="ai-places-grid" style="margin-top: 1.25rem;">
+                    ${plan.suggestedHotels.map((h, idx) => `
+                        <div class="ai-place-card ai-hotel-card" id="aiHotelCard-${idx}">
+                            <div class="ai-place-body">
+                                <div class="ai-place-meta">
+                                    <span>${escapeHTML(h.type || "Comfort Stay")}</span>
+                                    <span style="color: var(--gold-primary);">★ ${(h.rating || 4.7).toFixed(2)}</span>
+                                </div>
+                                <h5>${escapeHTML(h.name)}</h5>
+                                <p style="margin-bottom:4px;"><strong>Near:</strong> ${escapeHTML(h.nearPlace)} (${escapeHTML(h.city)})</p>
+                                <p>${escapeHTML(h.amenities || "Wi-Fi • Breakfast • Prime Location")}</p>
+                                <div class="ai-place-cost">Est. Stay: <strong>₹${(h.pricePerNight || 0).toLocaleString("en-IN")} / night</strong></div>
+                                <div class="ai-hotel-actions no-print">
+                                    <button type="button" class="ai-pill-btn" onclick="focusMapLocation('${escapeHTML((h.mapQuery || (h.name + ' ' + h.city)).replace(/'/g, ''))}')">📍 Map</button>
+                                    <button type="button" class="ai-pill-btn ai-hotel-select-btn" id="aiHotelBtn-${idx}" onclick="selectPreferredHotel(${idx}, '${escapeHTML(h.name.replace(/'/g, ''))}')">Select Hotel</button>
+                                </div>
+                            </div>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+            ` : ""}
 
             <!-- 3. DAY-BY-DAY JOURNEY CHART -->
             <div class="ai-block">
@@ -668,6 +766,40 @@ function renderAIPlanResult(plan) {
             </div>
         </div>
     `;
+}
+
+function focusMapLocation(query) {
+    const frame = document.getElementById("aiMapFrame");
+    const label = document.getElementById("aiMapLabel");
+    const ext = document.getElementById("aiMapExternalLink");
+    if (frame) {
+        frame.src = `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+        frame.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    if (label) label.innerText = `📍 Showing: ${query}`;
+    if (ext) ext.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+}
+
+function selectPreferredHotel(idx, hotelName) {
+    selectedHotelName = hotelName;
+    document.querySelectorAll(".ai-hotel-card").forEach(c => c.classList.remove("selected"));
+    document.querySelectorAll(".ai-hotel-select-btn").forEach(b => {
+        b.innerText = "Select Hotel";
+        b.classList.remove("selected");
+    });
+
+    const card = document.getElementById(`aiHotelCard-${idx}`);
+    const btn = document.getElementById(`aiHotelBtn-${idx}`);
+    if (card) card.classList.add("selected");
+    if (btn) {
+        btn.innerText = "✓ Selected";
+        btn.classList.add("selected");
+    }
+
+    if (currentAIPlan && currentAIPlan.suggestedHotels && currentAIPlan.suggestedHotels[idx]) {
+        const h = currentAIPlan.suggestedHotels[idx];
+        focusMapLocation(h.mapQuery || `${h.name}, ${h.city}`);
+    }
 }
 
 // High-Resolution PNG Journey Chart Generator (100% Client-Side Canvas)

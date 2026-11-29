@@ -336,7 +336,7 @@
                 </div>
 
                 <!-- 5. Total Budget -->
-                <div class="ai-input-group" style="margin-bottom: 1.5rem;">
+                <div class="ai-input-group" style="margin-bottom: 1.25rem;">
                     <label for="aiBudget" class="planner-step-label">
                         <span>05</span> Total Budget (₹ INR)
                     </label>
@@ -347,6 +347,32 @@
                         <button type="button" class="ai-pill-btn" onclick="setAIBudget(50000)">₹50,000 (Premium)</button>
                         <button type="button" class="ai-pill-btn" onclick="setAIBudget(100000)">₹1,00,000 (Luxury)</button>
                         <button type="button" class="ai-pill-btn" onclick="setAIBudget(250000)">₹2,50,000 (Royal)</button>
+                    </div>
+                </div>
+
+                <!-- 6. Optional Hotel & Map Suggestion -->
+                <div class="ai-form-row" style="margin-bottom: 1.5rem;">
+                    <div class="ai-input-group">
+                        <label for="aiIncludeHotels" class="planner-step-label">
+                            <span>06</span> Need Hotel Suggestions?
+                        </label>
+                        <select id="aiIncludeHotels" class="ai-select" onchange="toggleHotelTierVisibility()">
+                            <option value="yes" selected>🏨 Yes — Suggest Hotels Near Places &amp; Map</option>
+                            <option value="no">🚫 No — I Already Have Stay Arranged</option>
+                        </select>
+                    </div>
+
+                    <div class="ai-input-group" id="aiHotelTierGroup">
+                        <label for="aiHotelTier" class="planner-step-label">
+                            <span>07</span> Preferred Hotel Type
+                        </label>
+                        <select id="aiHotelTier" class="ai-select">
+                            <option value="auto" selected>✨ Auto (Best Match for My Budget)</option>
+                            <option value="budget">🎒 Budget Hostel / Homestay</option>
+                            <option value="comfort">🏨 3★ Comfort Hotel</option>
+                            <option value="boutique">🏰 4★ Boutique / Heritage Haveli</option>
+                            <option value="luxury">👑 5★ Luxury Palace / Resort</option>
+                        </select>
                     </div>
                 </div>
 
