@@ -4,6 +4,7 @@
 
 let currentAIPlan = null;
 let selectedHotelName = null;
+let selectedDayHotels = {}; // { dayIndex: optionIndex (-1 = Own Stay) }
 
 // Extended India States Catalog (covers STATES_DIRECTORY + popular Indian states)
 const INDIA_EXTENDED_PLACES = {
@@ -217,8 +218,15 @@ async function handleAIPlanSubmit(e) {
         }
     }
 
+    ensureDayDetails(plan, hotelTier);
     currentAIPlan = plan;
+    selectedDayHotels = {};
+    plan.itinerary.forEach((_, idx) => {
+        selectedDayHotels[idx] = plan.includeHotels !== false ? 1 : -1;
+    });
+
     renderAIPlanResult(plan);
+    recalculateFinalTripSummary();
 
     if (btn) {
         btn.disabled = false;
@@ -378,6 +386,38 @@ function buildFallbackHotels(suggestedPlaces, stayBudget, days, hotelTier) {
     });
 }
 
+function ensureDayDetails(plan, hotelTier) {
+    if (!plan || !Array.isArray(plan.itinerary)) return;
+    const days = Math.max(1, plan.days || plan.itinerary.length);
+    const b = plan.budgetBreakdown || computeBudgetBreakdown(plan.budget, plan.category);
+    const defaultTravel = Math.round((b.transport || plan.budget * 0.25) / days);
+    const defaultFoodAct = Math.round(((b.food || 0) + (b.activities || 0)) / days);
+    const defaultStay = maxStay(b.stay, days);
+
+    function maxStay(stayTotal, dCount) {
+        return Math.max(700, Math.round((stayTotal || plan.budget * 0.35) / dCount));
+    }
+
+    plan.itinerary.forEach((day, idx) => {
+        const place = (plan.suggestedPlaces && plan.suggestedPlaces[idx % plan.suggestedPlaces.length]) || {};
+        const city = place.city || plan.stateLabel || "India";
+        const placeTitle = place.title || day.title || city;
+
+        if (!day.route) day.route = `${idx === 0 ? "Arrival" : "Local Transit"} → ${placeTitle} (${city})`;
+        if (!day.transitMode) day.transitMode = plan.tier?.transportType?.split(",")[0] || "Cab / Local Transit";
+        if (typeof day.travelCost !== "number") day.travelCost = defaultTravel;
+        if (typeof day.foodAndActivityCost !== "number") day.foodAndActivityCost = defaultFoodAct;
+
+        if (!Array.isArray(day.hotelOptions) || day.hotelOptions.length === 0) {
+            day.hotelOptions = [
+                { name: `${city} Budget Homestay`, type: "Budget Stay", pricePerNight: Math.max(600, Math.round(defaultStay * 0.65)), rating: 4.4, mapQuery: `budget hotel near ${placeTitle}, ${city}` },
+                { name: `The ${city} Comfort Inn`, type: "3★ Comfort Hotel", pricePerNight: defaultStay, rating: 4.7, mapQuery: `hotel near ${placeTitle}, ${city}` },
+                { name: `Royal ${city} Heritage Haveli`, type: "4★/5★ Luxury Stay", pricePerNight: Math.round(defaultStay * 1.45), rating: 4.9, mapQuery: `luxury hotel near ${placeTitle}, ${city}` }
+            ];
+        }
+    });
+}
+
 function buildSmartAIPlan({ name, category, days, budget, state, includeHotels = true, hotelTier = "auto" }) {
     const dailyBudget = Math.round(budget / days);
     const tier = getBudgetTier(dailyBudget);
@@ -406,8 +446,13 @@ function buildSmartAIPlan({ name, category, days, budget, state, includeHotels =
     const itinerary = [];
     for (let d = 1; d <= days; d++) {
         const focusPlace = selectedPlaces[(d - 1) % selectedPlaces.length];
+        const prevPlace = d > 1 ? selectedPlaces[(d - 2) % selectedPlaces.length] : focusPlace;
         const placeName = focusPlace ? focusPlace.title : stateLabel;
         const cityNote = focusPlace && focusPlace.city ? ` (${focusPlace.city})` : "";
+        const city = focusPlace?.city || stateLabel;
+        const dailyTravel = Math.round(breakdown.transport / Math.max(1, days));
+        const dailyFoodAct = Math.round((breakdown.food + breakdown.activities) / Math.max(1, days));
+        const dailyStay = Math.max(700, Math.round(breakdown.stay / Math.max(1, days)));
 
         let morning = "";
         let afternoon = "";
@@ -427,15 +472,30 @@ function buildSmartAIPlan({ name, category, days, budget, state, includeHotels =
             evening = `Relaxed evening cultural experience, local street walk, and dinner at ${tier.mealType.split("&")[0]}.`;
         }
 
+        const routeStr = d === 1
+            ? `Arrival → ${placeName} (${city})`
+            : `${prevPlace?.city || stateLabel} → ${placeName} (${city})`;
+
+        const dayHotels = [
+            { name: `${city} Budget Homestay`, type: "Budget Stay", pricePerNight: Math.max(600, Math.round(dailyStay * 0.65)), rating: 4.4, mapQuery: `budget hotel near ${placeName}, ${city}, ${stateLabel}` },
+            { name: `The ${city} Comfort Inn`, type: "3★ Comfort Hotel", pricePerNight: dailyStay, rating: 4.7, mapQuery: `hotel near ${placeName}, ${city}, ${stateLabel}` },
+            { name: `Royal ${city} Heritage Haveli`, type: "4★/5★ Luxury Stay", pricePerNight: Math.round(dailyStay * 1.45), rating: 4.9, mapQuery: `luxury hotel near ${placeName}, ${city}, ${stateLabel}` }
+        ];
+
         itinerary.push({
             day: d,
             title: d === 1 ? `Arrival & ${placeName}` : (d === days ? `Farewell & Departure from ${placeName}` : `Discover ${placeName}`),
+            route: routeStr,
+            transitMode: tier.transportType.split(",")[0],
+            travelCost: dailyTravel,
+            foodAndActivityCost: dailyFoodAct,
             morning,
             afternoon,
             evening,
-            stay: tier.stayType.split(",")[0],
+            stay: dayHotels[1].name,
             meals: tier.mealType,
-            dailyCost: dailyBudget
+            dailyCost: dailyBudget,
+            hotelOptions: dayHotels
         });
     }
 
@@ -552,7 +612,7 @@ function renderAIPlanResult(plan) {
                     <button type="button" class="btn-outline ai-action-btn" onclick="window.print()">
                         <span>🖨️ Print / Save PDF</span>
                     </button>
-                    <a href="https://wa.me/917489771078?text=${waSummary}" target="_blank" class="btn-outline ai-action-btn">
+                    <a id="aiWaShareLink" href="https://wa.me/917489771078?text=${waSummary}" target="_blank" class="btn-outline ai-action-btn">
                         <span>💬 Share on WhatsApp</span>
                     </a>
                 </div>
@@ -710,33 +770,66 @@ function renderAIPlanResult(plan) {
             </div>
             ` : ""}
 
-            <!-- 3. DAY-BY-DAY JOURNEY CHART -->
+            <!-- 3. DAY-BY-DAY JOURNEY CHART (WITH PER-DAY ROUTE COST & HOTEL SELECTION) -->
             <div class="ai-block">
                 <div class="ai-block-head">
-                    <h4>🗓️ Complete ${plan.days}-Day Prepared Journey Chart</h4>
-                    <span class="ai-block-sub">Day-by-day schedule &amp; daily spend</span>
+                    <h4>🗓️ Complete ${plan.days}-Day Journey Chart &amp; Per-Day Hotel Selector</h4>
+                    <span class="ai-block-sub">Choose your hotel for each day — Final Trip Cost updates live</span>
                 </div>
                 <div class="ai-itinerary-list">
-                    ${plan.itinerary.map(day => `
+                    ${plan.itinerary.map((day, idx) => {
+                        const chosenIdx = selectedDayHotels[idx] !== undefined ? selectedDayHotels[idx] : (plan.includeHotels !== false ? 1 : -1);
+                        const chosenHotel = chosenIdx >= 0 && day.hotelOptions ? day.hotelOptions[chosenIdx] : null;
+                        const dayHotelCost = chosenHotel ? (chosenHotel.pricePerNight || 0) : 0;
+                        const dayTotal = dayHotelCost + (day.travelCost || 0) + (day.foodAndActivityCost || 0);
+                        return `
                         <div class="ai-day-card">
                             <div class="ai-day-badge">Day ${day.day}</div>
                             <div class="ai-day-content">
                                 <div class="ai-day-top">
                                     <h5>${escapeHTML(day.title)}</h5>
-                                    <span class="ai-day-cost">~₹${(day.dailyCost || plan.dailyBudget).toLocaleString("en-IN")}</span>
+                                    <span class="ai-day-cost" id="aiDayTotal-${idx}">Day Total: ₹${dayTotal.toLocaleString("en-IN")}</span>
                                 </div>
+
+                                <div class="ai-route-strip">
+                                    <span><strong>🛣️ Route:</strong> ${escapeHTML(day.route || day.title)}</span>
+                                    <span><strong>🚕 Transit:</strong> ${escapeHTML(day.transitMode || "Local Cab/Bus")}</span>
+                                    <span class="ai-route-cost"><strong>Route Cost:</strong> ₹${(day.travelCost || 0).toLocaleString("en-IN")}</span>
+                                </div>
+
                                 <div class="ai-day-slots">
                                     <div><strong>🌅 Morning:</strong> ${escapeHTML(day.morning)}</div>
                                     <div><strong>☀️ Afternoon:</strong> ${escapeHTML(day.afternoon)}</div>
                                     <div><strong>🌙 Evening:</strong> ${escapeHTML(day.evening)}</div>
                                 </div>
+
+                                <div class="ai-day-hotel-picker no-print">
+                                    <label for="dayHotelSelect-${idx}"><strong>🏨 Choose Day ${day.day} Hotel:</strong></label>
+                                    <div class="ai-day-hotel-controls">
+                                        <select id="dayHotelSelect-${idx}" class="ai-select ai-day-hotel-select" onchange="onDayHotelChange(${idx}, this.value)">
+                                            ${(day.hotelOptions || []).map((opt, oIdx) => `
+                                                <option value="${oIdx}" ${chosenIdx === oIdx ? "selected" : ""}>
+                                                    ${escapeHTML(opt.name)} (${escapeHTML(opt.type)}) — ₹${(opt.pricePerNight || 0).toLocaleString("en-IN")}/night ★${opt.rating || 4.6}
+                                                </option>
+                                            `).join("")}
+                                            <option value="-1" ${chosenIdx === -1 ? "selected" : ""}>Own Stay / No Hotel Needed (₹0)</option>
+                                        </select>
+                                        <button type="button" class="ai-pill-btn" onclick="focusDayHotelOnMap(${idx})">📍 Map</button>
+                                    </div>
+                                </div>
+
                                 <div class="ai-day-footer">
-                                    <span>🏨 Stay: ${escapeHTML(day.stay)}</span>
-                                    <span>🍽️ Meals: ${escapeHTML(day.meals)}</span>
+                                    <span id="aiDayHotelLabel-${idx}">🏨 Selected Stay: ${chosenHotel ? escapeHTML(chosenHotel.name) + " (₹" + dayHotelCost.toLocaleString("en-IN") + ")" : "Own Stay (₹0)"}</span>
+                                    <span>🍽️ Meals &amp; Entry: ₹${(day.foodAndActivityCost || 0).toLocaleString("en-IN")}</span>
                                 </div>
                             </div>
                         </div>
-                    `).join("")}
+                    `}).join("")}
+                </div>
+
+                <!-- FINAL CONFIRMED TRIP PLAN & COST SUMMARY -->
+                <div class="ai-final-summary-card" id="aiFinalTripSummary">
+                    <!-- Populated live by recalculateFinalTripSummary() -->
                 </div>
             </div>
 
@@ -766,6 +859,128 @@ function renderAIPlanResult(plan) {
             </div>
         </div>
     `;
+}
+
+function onDayHotelChange(dayIdx, optionValue) {
+    selectedDayHotels[dayIdx] = parseInt(optionValue, 10);
+    recalculateFinalTripSummary();
+}
+
+function focusDayHotelOnMap(dayIdx) {
+    if (!currentAIPlan || !currentAIPlan.itinerary || !currentAIPlan.itinerary[dayIdx]) return;
+    const day = currentAIPlan.itinerary[dayIdx];
+    const chosenIdx = selectedDayHotels[dayIdx];
+    const opt = chosenIdx >= 0 && day.hotelOptions ? day.hotelOptions[chosenIdx] : null;
+    const query = opt?.mapQuery || `${day.route || day.title}, ${currentAIPlan.stateLabel}`;
+    focusMapLocation(query);
+}
+
+function recalculateFinalTripSummary() {
+    if (!currentAIPlan) return;
+    const plan = currentAIPlan;
+
+    let totalHotelCost = 0;
+    let totalRouteCost = 0;
+    let totalFoodActCost = 0;
+    const daySummaries = [];
+
+    plan.itinerary.forEach((day, idx) => {
+        const chosenIdx = selectedDayHotels[idx] !== undefined ? selectedDayHotels[idx] : -1;
+        const chosenHotel = chosenIdx >= 0 && day.hotelOptions ? day.hotelOptions[chosenIdx] : null;
+        const hotelCost = chosenHotel ? (chosenHotel.pricePerNight || 0) : 0;
+        const routeCost = day.travelCost || 0;
+        const foodActCost = day.foodAndActivityCost || 0;
+        const dayTotal = hotelCost + routeCost + foodActCost;
+
+        totalHotelCost += hotelCost;
+        totalRouteCost += routeCost;
+        totalFoodActCost += foodActCost;
+
+        day.stay = chosenHotel ? `${chosenHotel.name} (₹${hotelCost.toLocaleString("en-IN")})` : "Own Stay (₹0)";
+
+        const dayTotalEl = document.getElementById(`aiDayTotal-${idx}`);
+        const dayHotelLabelEl = document.getElementById(`aiDayHotelLabel-${idx}`);
+        if (dayTotalEl) dayTotalEl.innerText = `Day Total: ₹${dayTotal.toLocaleString("en-IN")}`;
+        if (dayHotelLabelEl) {
+            dayHotelLabelEl.innerText = `🏨 Selected Stay: ${chosenHotel ? chosenHotel.name + " (₹" + hotelCost.toLocaleString("en-IN") + ")" : "Own Stay (₹0)"}`;
+        }
+
+        daySummaries.push({
+            day: day.day,
+            route: day.route || day.title,
+            routeCost,
+            hotelName: chosenHotel ? chosenHotel.name : "Own Stay",
+            hotelCost,
+            dayTotal
+        });
+    });
+
+    const grandTotal = totalHotelCost + totalRouteCost + totalFoodActCost;
+    const diff = plan.budget - grandTotal;
+    const withinBudget = diff >= 0;
+
+    plan.finalTotals = { totalHotelCost, totalRouteCost, totalFoodActCost, grandTotal, diff };
+
+    const summaryEl = document.getElementById("aiFinalTripSummary");
+    if (summaryEl) {
+        summaryEl.innerHTML = `
+            <div class="ai-final-head">
+                <div>
+                    <span class="gold-badge" style="margin-bottom:6px;">✦ Final Confirmed Trip Plan</span>
+                    <h4>Complete Cost &amp; Stay Summary</h4>
+                </div>
+                <span class="ai-budget-status ${withinBudget ? "ok" : "warn"}">
+                    ${withinBudget
+                        ? `✓ Within Budget (Save ₹${diff.toLocaleString("en-IN")})`
+                        : `⚠ Over Budget by ₹${Math.abs(diff).toLocaleString("en-IN")}`}
+                </span>
+            </div>
+
+            <div class="ai-final-metrics">
+                <div class="ai-final-box">
+                    <span>🏨 Total Hotel Cost</span>
+                    <strong>₹${totalHotelCost.toLocaleString("en-IN")}</strong>
+                </div>
+                <div class="ai-final-box">
+                    <span>🛣️ Travelling &amp; Route Cost</span>
+                    <strong>₹${totalRouteCost.toLocaleString("en-IN")}</strong>
+                </div>
+                <div class="ai-final-box">
+                    <span>🍽️ Food &amp; Entry Tickets</span>
+                    <strong>₹${totalFoodActCost.toLocaleString("en-IN")}</strong>
+                </div>
+                <div class="ai-final-box highlight">
+                    <span>💎 Final Grand Total</span>
+                    <strong>₹${grandTotal.toLocaleString("en-IN")}</strong>
+                </div>
+            </div>
+
+            <div class="ai-final-table">
+                ${daySummaries.map(s => `
+                    <div class="ai-final-row">
+                        <span><strong>Day ${s.day}:</strong> ${escapeHTML(s.route)}</span>
+                        <span>🏨 ${escapeHTML(s.hotelName)} (₹${s.hotelCost.toLocaleString("en-IN")}) • 🛣️ ₹${s.routeCost.toLocaleString("en-IN")}</span>
+                        <strong>₹${s.dayTotal.toLocaleString("en-IN")}</strong>
+                    </div>
+                `).join("")}
+            </div>
+        `;
+    }
+
+    // Update WhatsApp Share Link with final chosen hotels & route cost
+    const waEl = document.getElementById("aiWaShareLink");
+    if (waEl) {
+        const hotelLines = daySummaries.map(s => `Day ${s.day}: ${s.hotelName} (₹${s.hotelCost}) | Route: ₹${s.routeCost}`).join("\n");
+        const waText = encodeURIComponent(
+            `✦ TravelBharat Final AI Trip Plan ✦\n` +
+            `Traveler: ${plan.travelerName}\n` +
+            `Destination: ${plan.stateLabel} (${plan.days} Days)\n` +
+            `Target Budget: ₹${plan.budget.toLocaleString("en-IN")}\n` +
+            `Final Grand Total: ₹${grandTotal.toLocaleString("en-IN")} (Hotels: ₹${totalHotelCost.toLocaleString("en-IN")} | Route: ₹${totalRouteCost.toLocaleString("en-IN")})\n\n` +
+            `${hotelLines}\n\nPlease help me book this complete trip!`
+        );
+        waEl.href = `https://wa.me/917489771078?text=${waText}`;
+    }
 }
 
 function focusMapLocation(query) {

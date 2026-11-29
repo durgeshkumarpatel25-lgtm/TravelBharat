@@ -206,7 +206,7 @@ button {
     top: 0;
     left: 0;
     right: 0;
-    z-index: 1000;
+    z-index: 2500;
     padding: 1.5rem 7%;
     display: flex;
     justify-content: space-between;
@@ -2160,22 +2160,26 @@ section {
     }
 
     .nav-links.open {
-        display: flex;
+        display: flex !important;
         flex-direction: column;
         position: fixed;
-        top: 72px;
+        top: 100%;
         left: 0;
         right: 0;
-        bottom: 0;
+        width: 100%;
+        height: calc(100dvh - 64px);
         background: rgba(5, 8, 17, 0.98);
-        backdrop-filter: blur(30px);
-        -webkit-backdrop-filter: blur(30px);
-        padding: 35px 25px;
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        padding: 28px 24px 60px;
+        border-top: 1px solid var(--gold-border);
         border-bottom: 1px solid var(--gold-border);
         box-shadow: var(--shadow-lux);
-        z-index: 1500;
-        gap: 18px;
+        z-index: 3000;
+        gap: 14px;
         overflow-y: auto;
+        visibility: visible !important;
+        opacity: 1 !important;
     }
 
     .nav-links.open li a {
@@ -3419,5 +3423,171 @@ section {
     .card-season-pill {
         font-size: 0.62rem;
         padding: 3px 8px;
+    }
+}
+
+
+/* ==========================================================================
+   PER-DAY ROUTE COST, HOTEL SELECTOR & FINAL TRIP SUMMARY
+   ========================================================================== */
+.ai-route-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.2);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+}
+
+.ai-route-cost {
+    color: var(--sapphire-bright);
+    font-weight: 700;
+}
+
+.ai-day-hotel-picker {
+    background: rgba(229, 184, 105, 0.07);
+    border: 1px solid rgba(229, 184, 105, 0.22);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+}
+
+.ai-day-hotel-picker label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--gold-primary);
+    margin-bottom: 6px;
+}
+
+.ai-day-hotel-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.ai-day-hotel-select {
+    flex: 1;
+    padding: 9px 12px;
+    font-size: 0.85rem;
+}
+
+.ai-final-summary-card {
+    margin-top: 1.75rem;
+    background: linear-gradient(145deg, rgba(22, 34, 61, 0.92) 0%, rgba(7, 11, 20, 0.95) 100%);
+    border: 1px solid var(--gold-accent);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-lux), var(--shadow-glow);
+}
+
+.ai-final-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 1.25rem;
+}
+
+.ai-final-head h4 {
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    color: var(--text-pure);
+}
+
+.ai-budget-status {
+    padding: 6px 14px;
+    border-radius: var(--radius-full);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.ai-budget-status.ok {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: var(--emerald-regal);
+}
+
+.ai-budget-status.warn {
+    background: rgba(244, 63, 94, 0.16);
+    border: 1px solid rgba(244, 63, 94, 0.4);
+    color: var(--ruby-lux);
+}
+
+.ai-final-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 1.25rem;
+}
+
+.ai-final-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.ai-final-box span {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.ai-final-box strong {
+    font-size: 1.15rem;
+    color: var(--text-pure);
+}
+
+.ai-final-box.highlight {
+    border-color: var(--gold-accent);
+    background: rgba(229, 184, 105, 0.12);
+}
+
+.ai-final-box.highlight strong {
+    color: var(--gold-primary);
+}
+
+.ai-final-table {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.ai-final-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: var(--radius-sm);
+    font-size: 0.84rem;
+    color: var(--text-secondary);
+}
+
+.ai-final-row strong:last-child {
+    color: var(--emerald-regal);
+}
+
+@media (max-width: 768px) {
+    .ai-final-metrics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .ai-day-hotel-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ai-day-hotel-select {
+        font-size: 15px;
     }
 }
