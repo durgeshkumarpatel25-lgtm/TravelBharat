@@ -2920,7 +2920,7 @@ section {
 
 .ai-places-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(2, 1fr);
     gap: 1.25rem;
 }
 
@@ -3209,5 +3209,66 @@ section {
 
     .ai-summary-strip {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* 2 Places Per Row on Mobile */
+    .grid-container,
+    .ai-places-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .card-img-wrapper {
+        height: 150px;
+    }
+
+    .card-content {
+        padding: 12px;
+    }
+
+    .card-title {
+        font-size: 1rem;
+        margin-bottom: 6px;
+    }
+
+    .card-description {
+        font-size: 0.78rem;
+        margin-bottom: 10px;
+    }
+
+    .card-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        padding-top: 10px;
+    }
+
+    .card-btn-group {
+        width: 100%;
+        gap: 6px;
+    }
+
+    .card-quick-btn,
+    .card-link-btn {
+        padding: 6px 10px;
+        font-size: 0.68rem;
+        flex: 1;
+        text-align: center;
+    }
+
+    .ai-place-card img {
+        height: 120px;
+    }
+
+    .ai-place-body {
+        padding: 10px;
+    }
+
+    .ai-place-body h5 {
+        font-size: 0.92rem;
+    }
+
+    .ai-place-body p {
+        font-size: 0.75rem;
     }
 }
