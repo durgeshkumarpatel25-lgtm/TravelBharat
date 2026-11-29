@@ -3150,27 +3150,27 @@ section {
 
 
 /* ==========================================================================
-   LIGHTWEIGHT MOBILE PERFORMANCE & TOUCH-FRIENDLY UX
+   MOBILE RESPONSIVE WITH FULL DESKTOP LUXURY AESTHETIC
    ========================================================================== */
 @media (max-width: 768px) {
-    body {
-        background-attachment: scroll;
-    }
-
-    body::after {
-        display: none;
-    }
-
     .glass-panel,
     .glass-card,
     .planner-container,
     .ai-dossier {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
+        backdrop-filter: blur(18px) saturate(160%);
+        -webkit-backdrop-filter: blur(18px) saturate(160%);
+        background: linear-gradient(145deg, rgba(22, 34, 61, 0.82) 0%, rgba(11, 17, 32, 0.9) 100%);
+        border: 1px solid var(--gold-border);
+        box-shadow: var(--shadow-lux), var(--shadow-glow);
     }
 
     .planner-container {
-        padding: 24px 16px;
+        padding: 26px 18px;
+        border-radius: var(--radius-lg);
+    }
+
+    .ai-dossier {
+        padding: 26px 18px;
         border-radius: var(--radius-lg);
     }
 
@@ -3178,6 +3178,8 @@ section {
     .ai-select {
         font-size: 16px;
         min-height: 46px;
+        background: rgba(5, 8, 17, 0.8);
+        border: 1px solid rgba(229, 184, 105, 0.25);
     }
 
     .ai-pill-btn,
@@ -3188,15 +3190,21 @@ section {
 
     .ai-download-actions {
         width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+    .ai-download-actions a.ai-action-btn {
+        grid-column: 1 / -1;
     }
 
     .ai-action-btn {
-        flex: 1 1 100%;
         justify-content: center;
     }
 
     .ai-dossier-title {
-        font-size: 1.45rem;
+        font-size: 1.5rem;
     }
 
     .ai-summary-strip {
