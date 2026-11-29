@@ -3834,3 +3834,106 @@ section {
         text-align: right;
     }
 }
+
+
+/* ==========================================================================
+   MOBILE SCREENSHOT FIXES: NAVBAR FIT, CARD BUTTONS & IMAGE BADGES
+   ========================================================================== */
+@media (max-width: 768px) {
+    .navbar {
+        padding: 10px 14px !important;
+        gap: 8px;
+    }
+
+    .logo-container {
+        gap: 8px;
+        min-width: 0;
+        flex-shrink: 1;
+    }
+
+    .logo-crest {
+        width: 32px !important;
+        height: 32px !important;
+        flex-shrink: 0;
+    }
+
+    .logo-crest span {
+        font-size: 1rem !important;
+    }
+
+    .logo-text {
+        font-size: 1.05rem !important;
+        white-space: nowrap;
+    }
+
+    .logo-tagline {
+        display: none !important;
+    }
+
+    .navbar .btn-gold {
+        padding: 7px 11px !important;
+        font-size: 0.68rem !important;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .menu-toggle {
+        width: 38px !important;
+        height: 38px !important;
+        font-size: 1.2rem !important;
+        flex-shrink: 0;
+    }
+
+    /* Fix 2-per-row card buttons clipping ("Explore" clipped) */
+    .card-btn-group {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .card-quick-btn,
+    .card-link-btn {
+        padding: 6px 4px !important;
+        font-size: 0.66rem !important;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        border-radius: var(--radius-sm) !important;
+    }
+
+    .card-btn-group button:nth-child(2) {
+        grid-column: 1 / -1;
+        order: 3;
+    }
+
+    /* Compact image badges on 2-per-row mobile cards */
+    .card-badge {
+        top: 8px !important;
+        left: 8px !important;
+        padding: 3px 8px !important;
+        font-size: 0.56rem !important;
+        letter-spacing: 0.8px !important;
+    }
+
+    .card-action-btn {
+        top: 8px !important;
+        right: 8px !important;
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 0.8rem !important;
+    }
+
+    .card-season-pill {
+        bottom: 8px !important;
+        left: 8px !important;
+        right: 8px !important;
+        padding: 3px 8px !important;
+        font-size: 0.6rem !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
