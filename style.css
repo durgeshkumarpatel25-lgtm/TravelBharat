@@ -3937,3 +3937,83 @@ section {
         text-overflow: ellipsis;
     }
 }
+
+
+/* ==========================================================================
+   MOBILE: 1 PLACE PER ROW + COMPACT CREATE JOURNEY + VISIBLE MENU
+   ========================================================================== */
+@media (max-width: 768px) {
+    .grid-container,
+    .ai-places-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px !important;
+    }
+
+    .card-img-wrapper,
+    .ai-place-card img {
+        height: 195px !important;
+    }
+
+    .card-content,
+    .ai-place-body {
+        padding: 16px !important;
+    }
+
+    .card-title,
+    .ai-place-body h5 {
+        font-size: 1.2rem !important;
+    }
+
+    .card-description,
+    .ai-place-body p {
+        font-size: 0.88rem !important;
+        -webkit-line-clamp: 3;
+    }
+
+    .card-btn-group {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+    }
+
+    .card-btn-group button:nth-child(2) {
+        grid-column: auto !important;
+        order: 0 !important;
+    }
+
+    .card-quick-btn,
+    .card-link-btn {
+        padding: 8px 10px !important;
+        font-size: 0.74rem !important;
+        flex: 1;
+    }
+
+    /* Compact Navbar: small Create Journey button & clearly visible Menu (☰) */
+    .navbar {
+        padding: 10px 12px !important;
+    }
+
+    .navbar > div:last-child {
+        gap: 8px !important;
+        flex-shrink: 0;
+    }
+
+    .logo-text {
+        font-size: 0.98rem !important;
+    }
+
+    .navbar .btn-gold {
+        padding: 6px 9px !important;
+        font-size: 0.62rem !important;
+        letter-spacing: 0.2px !important;
+        gap: 4px !important;
+    }
+
+    .menu-toggle {
+        display: flex !important;
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 1.15rem !important;
+        flex-shrink: 0;
+    }
+}
