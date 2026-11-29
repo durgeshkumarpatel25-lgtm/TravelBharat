@@ -70,8 +70,42 @@ document.addEventListener("DOMContentLoaded", () => {
             el.addEventListener("change", updateAILivePreview);
         }
     });
+
+    // Restore user's saved Gemini API key from localStorage
+    const keyInput = document.getElementById("aiUserGeminiKey");
+    if (keyInput) {
+        try {
+            const savedKey = localStorage.getItem("travelbharat_gemini_key");
+            if (savedKey) keyInput.value = savedKey;
+        } catch (e) {}
+        keyInput.addEventListener("input", () => {
+            try {
+                const val = keyInput.value.trim();
+                if (val) {
+                    localStorage.setItem("travelbharat_gemini_key", val);
+                } else {
+                    localStorage.removeItem("travelbharat_gemini_key");
+                }
+            } catch (e) {}
+        });
+    }
+
     updateAILivePreview();
 });
+
+function toggleGeminiKeyVisibility() {
+    const keyInput = document.getElementById("aiUserGeminiKey");
+    if (!keyInput) return;
+    keyInput.type = keyInput.type === "password" ? "text" : "password";
+}
+
+function clearUserGeminiKey() {
+    const keyInput = document.getElementById("aiUserGeminiKey");
+    if (keyInput) keyInput.value = "";
+    try {
+        localStorage.removeItem("travelbharat_gemini_key");
+    } catch (e) {}
+}
 
 function setAIDays(days) {
     const el = document.getElementById("aiDays");
@@ -146,6 +180,49 @@ function updateAILivePreview() {
     if (metaEl) metaEl.innerText = `${days} ${days === 1 ? "Day" : "Days"} • ${stateText}`;
 }
 
+async function callDirectGeminiAPI(apiKey, input) {
+    try {
+        const stateLabel = formatStateLabel(input.state);
+        const catLabel = CATEGORY_LABELS[input.category] || input.category;
+        const prompt = `You are TravelBharat AI Concierge. Create a budget-friendly Indian travel plan as strict JSON ONLY (no markdown).
+Traveler: ${input.name}
+Category: ${catLabel}
+Total Days: ${input.days}
+Total Budget: INR ${input.budget}
+State/Region: ${stateLabel}
+
+Return JSON with keys:
+- "tierName": string ("Budget Backpacker", "Smart Comfort", "Premium Boutique", or "Royal Luxury")
+- "summary": string (2 personalized sentences)
+- "budgetBreakdown": { "stay": number, "transport": number, "food": number, "activities": number, "buffer": number } (must sum to ${input.budget})
+- "suggestedPlaces": array of 4 objects { "title": string, "state": string, "city": string, "category": string, "rating": number, "estimatedCost": number, "reason": string }
+- "itinerary": array of ${input.days} objects { "day": number, "title": string, "morning": string, "afternoon": string, "evening": string, "stay": string, "meals": string, "dailyCost": number }
+- "essentials": array of 4 objects { "category": string, "items": array of string }`;
+
+        const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { responseMimeType: "application/json" }
+                })
+            }
+        );
+
+        if (!res.ok) return null;
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) return null;
+        const parsed = JSON.parse(rawText);
+        return normalizeBackendPlan(parsed, input);
+    } catch (err) {
+        console.warn("Direct Gemini API fallback:", err.message);
+        return null;
+    }
+}
+
 async function handleAIPlanSubmit(e) {
     e.preventDefault();
 
@@ -163,6 +240,12 @@ async function handleAIPlanSubmit(e) {
     }
 
     let plan = null;
+
+    // 0. If user entered their own Gemini API key in the UI, call Gemini directly
+    const userGeminiKey = (document.getElementById("aiUserGeminiKey")?.value || "").trim();
+    if (userGeminiKey) {
+        plan = await callDirectGeminiAPI(userGeminiKey, { name, category, days, budget, state });
+    }
 
     // 1. Try Python ML/NLP/LLM Microservice first, then Node backend, then client fallback
     const aiEndpoints = [];
