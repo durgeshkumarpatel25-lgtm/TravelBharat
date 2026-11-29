@@ -99,6 +99,54 @@ function toggleHotelTierVisibility() {
     }
 }
 
+function startTripForPlace(placeTitle, stateName, categoryName) {
+    const targetInput = document.getElementById("aiTargetPlace");
+    const banner = document.getElementById("aiFocusedPlaceBanner");
+    const bannerText = document.getElementById("aiFocusedPlaceText");
+    const stateSelect = document.getElementById("aiState");
+    const catSelect = document.getElementById("aiCategory");
+
+    if (targetInput) targetInput.value = placeTitle || "";
+    if (banner && bannerText && placeTitle) {
+        bannerText.innerText = `📍 Planning Trip for: ${placeTitle}${stateName ? " (" + stateName.toUpperCase() + ")" : ""}`;
+        banner.style.display = "flex";
+    }
+
+    if (stateSelect && stateName) {
+        const cleanTarget = stateName.toLowerCase().trim();
+        for (const opt of stateSelect.options) {
+            if (opt.value.toLowerCase() === cleanTarget || cleanTarget.includes(opt.value.toLowerCase())) {
+                stateSelect.value = opt.value;
+                break;
+            }
+        }
+    }
+
+    if (catSelect && categoryName) {
+        const c = categoryName.toLowerCase();
+        if (c.includes("heritage")) catSelect.value = "heritage";
+        else if (c.includes("nature") || c.includes("wildlife")) catSelect.value = "nature";
+        else if (c.includes("adventure") || c.includes("mountain")) catSelect.value = "adventure";
+        else if (c.includes("spirit") || c.includes("relig")) catSelect.value = "spiritual";
+        else if (c.includes("coast") || c.includes("beach")) catSelect.value = "coastal";
+    }
+
+    updateAILivePreview();
+    const plannerEl = document.getElementById("planner");
+    if (plannerEl) plannerEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => {
+        const nameInput = document.getElementById("aiTravelerName");
+        if (nameInput) nameInput.focus();
+    }, 500);
+}
+
+function clearFocusedPlace() {
+    const targetInput = document.getElementById("aiTargetPlace");
+    const banner = document.getElementById("aiFocusedPlaceBanner");
+    if (targetInput) targetInput.value = "";
+    if (banner) banner.style.display = "none";
+}
+
 function getBudgetTier(dailyBudget) {
     if (dailyBudget < 2500) {
         return {
@@ -166,40 +214,47 @@ async function handleAIPlanSubmit(e) {
     const state = document.getElementById("aiState")?.value || "india";
     const includeHotels = (document.getElementById("aiIncludeHotels")?.value || "yes") === "yes";
     const hotelTier = document.getElementById("aiHotelTier")?.value || "auto";
+    const targetPlace = (document.getElementById("aiTargetPlace")?.value || "").trim();
 
+    selectedDayHotels = {};
     selectedHotelName = null;
 
     const btn = document.getElementById("aiGenerateBtn");
     const originalBtnHTML = btn ? btn.innerHTML : "";
     if (btn) {
         btn.disabled = true;
-        btn.innerHTML = `<span>✦ AI Concierge Crafting Your Journey...</span>`;
+        btn.innerHTML = `<span>✦ Gemini AI Crafting Your Journey...</span>`;
     }
 
     let plan = null;
+    let aiSource = "built-in-ml-nlp";
 
-    // 1. Try Python ML/NLP/LLM Microservice first, then Node backend, then client fallback
+    // 1. Try Python ML/NLP/Gemini Microservice, local Node backend, and deployed backend (25s timeout for Gemini)
     const aiEndpoints = [];
-    if (typeof CONFIG !== "undefined") {
-        if (CONFIG.AI_URL) aiEndpoints.push(`${CONFIG.AI_URL}/api/ai-plan`);
-        if (CONFIG.BASE_URL) aiEndpoints.push(`${CONFIG.BASE_URL}/api/ai-plan`);
+    if (typeof CONFIG !== "undefined" && CONFIG.AI_URL) {
+        aiEndpoints.push(`${CONFIG.AI_URL}/api/ai-plan`);
+    }
+    aiEndpoints.push("http://localhost:5000/api/ai-plan");
+    if (typeof CONFIG !== "undefined" && CONFIG.BASE_URL && !CONFIG.BASE_URL.includes("localhost:5000")) {
+        aiEndpoints.push(`${CONFIG.BASE_URL}/api/ai-plan`);
     }
 
     for (const endpoint of aiEndpoints) {
         try {
             const controller = new AbortController();
-            const timer = setTimeout(() => controller.abort(), 3500);
+            const timer = setTimeout(() => controller.abort(), 25000);
             const res = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, category, days, budget, state, includeHotels, hotelTier }),
+                body: JSON.stringify({ name, category, days, budget, state, includeHotels, hotelTier, targetPlace }),
                 signal: controller.signal
             });
             clearTimeout(timer);
             if (res.ok) {
                 const data = await res.json();
                 if (data && data.plan && (data.source === "gemini-ai" || String(data.source).startsWith("python-ml-nlp"))) {
-                    plan = normalizeBackendPlan(data.plan, { name, category, days, budget, state });
+                    aiSource = data.source;
+                    plan = normalizeBackendPlan(data.plan, { name, category, days, budget, state, includeHotels, hotelTier, targetPlace });
                     break;
                 }
             }
@@ -210,7 +265,7 @@ async function handleAIPlanSubmit(e) {
 
     // 2. Built-in Intelligent AI Budget Engine (always works offline & online)
     if (!plan) {
-        plan = buildSmartAIPlan({ name, category, days, budget, state, includeHotels, hotelTier });
+        plan = buildSmartAIPlan({ name, category, days, budget, state, includeHotels, hotelTier, targetPlace });
     } else {
         plan.includeHotels = includeHotels;
         if (includeHotels && (!plan.suggestedHotels || plan.suggestedHotels.length === 0)) {
@@ -218,6 +273,8 @@ async function handleAIPlanSubmit(e) {
         }
     }
 
+    plan.aiSource = aiSource;
+    plan.targetPlace = targetPlace;
     ensureDayDetails(plan, hotelTier);
     currentAIPlan = plan;
     selectedDayHotels = {};
@@ -418,14 +475,22 @@ function ensureDayDetails(plan, hotelTier) {
     });
 }
 
-function buildSmartAIPlan({ name, category, days, budget, state, includeHotels = true, hotelTier = "auto" }) {
+function buildSmartAIPlan({ name, category, days, budget, state, includeHotels = true, hotelTier = "auto", targetPlace = "" }) {
     const dailyBudget = Math.round(budget / days);
     const tier = getBudgetTier(dailyBudget);
     const stateLabel = formatStateLabel(state);
     const categoryLabel = CATEGORY_LABELS[category] || "Mixed Explorer";
     const breakdown = computeBudgetBreakdown(budget, category);
 
-    const candidates = getCandidatePlaces(state, category);
+    let candidates = getCandidatePlaces(state, category);
+    if (targetPlace) {
+        const cleanTarget = targetPlace.toLowerCase();
+        candidates.sort((a, b) => {
+            const aMatch = (a.title || a.name || "").toLowerCase().includes(cleanTarget) ? 1 : 0;
+            const bMatch = (b.title || b.name || "").toLowerCase().includes(cleanTarget) ? 1 : 0;
+            return bMatch - aMatch;
+        });
+    }
     const placeCount = Math.min(candidates.length, Math.max(3, Math.min(6, Math.ceil(days / 1.5))));
     const selectedPlaces = candidates.slice(0, placeCount).map((p, idx) => {
         const estCost = Math.round((breakdown.activities + breakdown.transport * 0.4) / placeCount);
@@ -601,8 +666,10 @@ function renderAIPlanResult(plan) {
             <!-- Dossier Header & Download Actions -->
             <div class="ai-dossier-header">
                 <div>
-                    <span class="gold-badge" style="margin-bottom: 10px;">✦ Personalized AI Journey Chart</span>
-                    <h3 class="ai-dossier-title">${escapeHTML(plan.travelerName)}'s ${escapeHTML(plan.stateLabel)} Expedition</h3>
+                    <span class="gold-badge" style="margin-bottom: 10px;">
+                        ${(plan.aiSource || "").includes("gemini") ? "✦ Powered by Google Gemini AI" : "✦ Smart ML / NLP Journey Chart"}
+                    </span>
+                    <h3 class="ai-dossier-title">${escapeHTML(plan.travelerName)}'s ${escapeHTML(plan.targetPlace || plan.stateLabel)} Expedition</h3>
                     <p class="ai-dossier-summary">${escapeHTML(plan.summary)}</p>
                 </div>
                 <div class="ai-download-actions no-print">

@@ -150,6 +150,7 @@ function renderPlaces(data) {
                     </div>
                     <div class="card-btn-group">
                         <button class="card-quick-btn" onclick="openQuickModal('${place.name}')">Quick View</button>
+                        <button class="card-quick-btn" style="border-color: var(--gold-border); color: var(--gold-primary);" onclick="startTripForPlace('${(place.title || place.name || '').replace(/'/g, '')}', '${(place.state || '').replace(/'/g, '')}', '${(place.category || '').replace(/'/g, '')}')">✦ Make a Trip</button>
                         <a href="place.html?name=${encodeURIComponent(place.name || '')}" class="card-link-btn">Explore</a>
                     </div>
                 </div>
@@ -438,6 +439,16 @@ function openQuickModal(placeName) {
 
     deepLink.href = `place.html?name=${encodeURIComponent(place.name || '')}`;
     waLink.href = `https://wa.me/917489771078?text=Hello TravelBharat! I wish to inquire about a luxury voyage to ${encodeURIComponent(capitalizedTitle)} (${stateStr}).`;
+
+    const makeTripBtn = document.getElementById("modalMakeTripBtn");
+    if (makeTripBtn) {
+        makeTripBtn.onclick = () => {
+            closeQuickModal();
+            if (typeof startTripForPlace === "function") {
+                startTripForPlace(capitalizedTitle, place.state || "", place.category || "");
+            }
+        };
+    }
 
     modal.classList.add("active");
     document.body.style.overflow = "hidden";

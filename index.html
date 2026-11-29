@@ -258,6 +258,11 @@
             <!-- AI Input Form -->
             <form class="planner-form ai-planner-form" id="aiPlannerForm" onsubmit="handleAIPlanSubmit(event)">
                 <h3 class="planner-form-title">Tell Us About Your Journey</h3>
+                <div id="aiFocusedPlaceBanner" style="display: none; align-items: center; justify-content: space-between; gap: 10px; background: rgba(229, 184, 105, 0.14); border: 1px solid var(--gold-accent); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 1.25rem;">
+                    <span id="aiFocusedPlaceText" style="color: var(--gold-primary); font-weight: 700; font-size: 0.9rem;"></span>
+                    <button type="button" class="ai-pill-btn" onclick="clearFocusedPlace()">✕ Clear</button>
+                </div>
+                <input type="hidden" id="aiTargetPlace" value="">
 
                 <div class="ai-form-row">
                     <!-- 1. Traveler Name -->
@@ -540,9 +545,10 @@
             </div>
 
             <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                <a href="#" id="modalDeepLink" class="btn-gold" style="flex: 1; text-align: center; justify-content: center; text-decoration: none;">Explore Detailed Guide →</a>
+                <button type="button" id="modalMakeTripBtn" class="btn-gold" style="flex: 1; justify-content: center;">✦ Make a Trip Here</button>
+                <a href="#" id="modalDeepLink" class="btn-outline" style="flex: 1; text-align: center; justify-content: center; text-decoration: none;">Explore Guide →</a>
                 <a href="#" id="modalWaLink" target="_blank" class="btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
-                    <span>💬 Inquire on WhatsApp</span>
+                    <span>💬 WhatsApp</span>
                 </a>
             </div>
         </div>
