@@ -115,45 +115,8 @@
             <span class="chip-item" onclick="quickFilter('ladakh')">❄️ Ladakh Passes</span>
             <span class="chip-item" onclick="quickFilter('kanha')">🐅 Kanha Tiger Safari</span>
         </div>
-
-        <!-- SEAL OF EXCELLENCE -->
-        <div class="seal-container">
-            <div class="seal-circle">
-                <img src="images/ashoka-chakra.png" alt="Sovereign Seal of India" class="seal-img">
-            </div>
-            <div class="seal-text">
-                <h4>Authenticated Heritage Concierge</h4>
-                <p>Curated by National Tourism & Cultural Preservation Historians</p>
-            </div>
-        </div>
     </div>
 </section>
-
-<!-- PRESTIGE RECOGNITION MARQUEE -->
-<div class="prestige-marquee">
-    <div class="marquee-content">
-        <div class="marquee-badge">
-            <span class="marquee-icon">🏛️</span>
-            <span class="marquee-title">UNESCO World Heritage Partners</span>
-        </div>
-        <div class="marquee-badge">
-            <span class="marquee-icon">⭐</span>
-            <span class="marquee-title">5-Star Luxury Hospitality Suite</span>
-        </div>
-        <div class="marquee-badge">
-            <span class="marquee-icon">🌿</span>
-            <span class="marquee-title">Certified Eco-Luxury Tourism</span>
-        </div>
-        <div class="marquee-badge">
-            <span class="marquee-icon">🛡️</span>
-            <span class="marquee-title">24/7 Dedicated Private Concierge</span>
-        </div>
-        <div class="marquee-badge">
-            <span class="marquee-icon">🏆</span>
-            <span class="marquee-title">Excellence in Indian Heritage 2026</span>
-        </div>
-    </div>
-</div>
 
 <!-- MILESTONE STATS -->
 <section class="stats-section">
@@ -254,155 +217,101 @@
     </div>
 
     <div class="planner-container reveal">
-        <div class="ai-planner-grid">
-            <!-- AI Input Form -->
-            <form class="planner-form ai-planner-form" id="aiPlannerForm" onsubmit="handleAIPlanSubmit(event)">
-                <h3 class="planner-form-title">Tell Us About Your Journey</h3>
-                <div id="aiFocusedPlaceBanner" style="display: none; align-items: center; justify-content: space-between; gap: 10px; background: rgba(229, 184, 105, 0.14); border: 1px solid var(--gold-accent); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 1.25rem;">
-                    <span id="aiFocusedPlaceText" style="color: var(--gold-primary); font-weight: 700; font-size: 0.9rem;"></span>
-                    <button type="button" class="ai-pill-btn" onclick="clearFocusedPlace()">✕ Clear</button>
-                </div>
-                <input type="hidden" id="aiTargetPlace" value="">
+        <!-- Simple Single-Column AI Trip Form -->
+        <form class="planner-form ai-planner-form" id="aiPlannerForm" onsubmit="handleAIPlanSubmit(event)">
+            <div id="aiFocusedPlaceBanner" style="display: none; align-items: center; justify-content: space-between; gap: 10px; background: rgba(229, 184, 105, 0.14); border: 1px solid var(--gold-accent); border-radius: var(--radius-md); padding: 10px 14px; margin-bottom: 1.25rem;">
+                <span id="aiFocusedPlaceText" style="color: var(--gold-primary); font-weight: 700; font-size: 0.9rem;"></span>
+                <button type="button" class="ai-pill-btn" onclick="clearFocusedPlace()">✕ Clear</button>
+            </div>
+            <input type="hidden" id="aiTargetPlace" value="">
 
-                <div class="ai-form-row">
-                    <!-- 1. Traveler Name -->
-                    <div class="ai-input-group">
-                        <label for="aiTravelerName" class="planner-step-label">
-                            <span>01</span> Your Full Name
-                        </label>
-                        <input type="text" id="aiTravelerName" class="ai-input" placeholder="e.g., Aarav Sharma" required>
-                    </div>
-
-                    <!-- 2. Traveling Category -->
-                    <div class="ai-input-group">
-                        <label for="aiCategory" class="planner-step-label">
-                            <span>02</span> Traveling Category
-                        </label>
-                        <select id="aiCategory" class="ai-select" required>
-                            <option value="all">✨ Mixed Explorer (Best of Everything)</option>
-                            <option value="heritage">👑 Royal Heritage &amp; Forts</option>
-                            <option value="nature">🐅 Nature &amp; Wildlife</option>
-                            <option value="adventure">🏔️ High Adventure &amp; Mountains</option>
-                            <option value="spiritual">🕉️ Spiritual &amp; Pilgrimage</option>
-                            <option value="coastal">🌴 Coastal &amp; Beaches</option>
-                            <option value="solo">🎒 Solo Backpacking</option>
-                            <option value="family">👨‍👩‍👧‍👦 Family Vacation</option>
-                            <option value="couple">💑 Couple &amp; Honeymoon</option>
-                        </select>
-                    </div>
+            <div class="ai-form-row">
+                <div class="ai-input-group">
+                    <label for="aiTravelerName" class="planner-step-label"><span>1</span> Your Name</label>
+                    <input type="text" id="aiTravelerName" class="ai-input" placeholder="e.g., Aarav Sharma" required>
                 </div>
 
-                <div class="ai-form-row">
-                    <!-- 3. Total Days -->
-                    <div class="ai-input-group">
-                        <label for="aiDays" class="planner-step-label">
-                            <span>03</span> Total Days
-                        </label>
-                        <input type="number" id="aiDays" class="ai-input" min="1" max="30" value="5" placeholder="e.g., 5" required>
-                        <div class="ai-quick-pills">
-                            <button type="button" class="ai-pill-btn" onclick="setAIDays(3)">3 Days</button>
-                            <button type="button" class="ai-pill-btn" onclick="setAIDays(5)">5 Days</button>
-                            <button type="button" class="ai-pill-btn" onclick="setAIDays(7)">7 Days</button>
-                            <button type="button" class="ai-pill-btn" onclick="setAIDays(10)">10 Days</button>
-                            <button type="button" class="ai-pill-btn" onclick="setAIDays(14)">14 Days</button>
-                        </div>
-                    </div>
-
-                    <!-- 4. State or All India (Populated from single source of truth in data.js) -->
-                    <div class="ai-input-group">
-                        <label for="aiState" class="planner-step-label">
-                            <span>04</span> State / Region (or All India)
-                        </label>
-                        <select id="aiState" class="ai-select" required>
-                            <option value="india">🇮🇳 All India (Pan-India Best Match)</option>
-                        </select>
-                    </div>
+                <div class="ai-input-group">
+                    <label for="aiCategory" class="planner-step-label"><span>2</span> Travel Category</label>
+                    <select id="aiCategory" class="ai-select" required>
+                        <option value="all">✨ Mixed Explorer</option>
+                        <option value="heritage">👑 Royal Heritage &amp; Forts</option>
+                        <option value="nature">🐅 Nature &amp; Wildlife</option>
+                        <option value="adventure">🏔️ Mountains &amp; Adventure</option>
+                        <option value="spiritual">🕉️ Spiritual &amp; Pilgrimage</option>
+                        <option value="coastal">🌴 Coastal &amp; Beaches</option>
+                        <option value="solo">🎒 Solo Backpacking</option>
+                        <option value="family">👨‍👩‍👧‍👦 Family Vacation</option>
+                        <option value="couple">💑 Couple &amp; Honeymoon</option>
+                    </select>
                 </div>
+            </div>
 
-                <!-- 5. Total Budget -->
-                <div class="ai-input-group" style="margin-bottom: 1.25rem;">
-                    <label for="aiBudget" class="planner-step-label">
-                        <span>05</span> Total Budget (₹ INR)
-                    </label>
-                    <input type="number" id="aiBudget" class="ai-input" min="1500" step="500" value="25000" placeholder="e.g., 25000" required>
+            <div class="ai-form-row">
+                <div class="ai-input-group">
+                    <label for="aiDays" class="planner-step-label"><span>3</span> Total Days</label>
+                    <input type="number" id="aiDays" class="ai-input" min="1" max="30" value="5" required>
                     <div class="ai-quick-pills">
-                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="10000" onclick="setAIBudget(10000)">₹10,000 (Budget)</button>
-                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="25000" onclick="setAIBudget(25000)">₹25,000 (Comfort)</button>
-                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="50000" onclick="setAIBudget(50000)">₹50,000 (Premium)</button>
-                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="100000" onclick="setAIBudget(100000)">₹1,00,000 (Luxury)</button>
-                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="250000" onclick="setAIBudget(250000)">₹2,50,000 (Royal)</button>
+                        <button type="button" class="ai-pill-btn" onclick="setAIDays(3)">3 Days</button>
+                        <button type="button" class="ai-pill-btn" onclick="setAIDays(5)">5 Days</button>
+                        <button type="button" class="ai-pill-btn" onclick="setAIDays(7)">7 Days</button>
+                        <button type="button" class="ai-pill-btn" onclick="setAIDays(10)">10 Days</button>
+                    </div>
+                </div>
+
+                <div class="ai-input-group">
+                    <label for="aiState" class="planner-step-label"><span>4</span> State / All India</label>
+                    <select id="aiState" class="ai-select" required>
+                        <option value="india">🇮🇳 All India (Pan-India Best Match)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="ai-form-row">
+                <div class="ai-input-group">
+                    <label for="aiBudget" class="planner-step-label"><span>5</span> Total Budget (₹ INR)</label>
+                    <input type="number" id="aiBudget" class="ai-input" min="1500" step="500" value="25000" required>
+                    <div class="ai-quick-pills">
+                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="10000" onclick="setAIBudget(10000)">₹10k</button>
+                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="25000" onclick="setAIBudget(25000)">₹25k</button>
+                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="50000" onclick="setAIBudget(50000)">₹50k</button>
+                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="100000" onclick="setAIBudget(100000)">₹1L</button>
+                        <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="250000" onclick="setAIBudget(250000)">₹2.5L</button>
                     </div>
                     <small id="aiBudgetConstraintHint" style="color: var(--gold-accent); font-size: 0.76rem; margin-top: 6px; display: none;"></small>
                 </div>
 
-                <!-- 6. Optional Hotel & Map Suggestion -->
-                <div class="ai-form-row" style="margin-bottom: 1.5rem;">
-                    <div class="ai-input-group">
-                        <label for="aiIncludeHotels" class="planner-step-label">
-                            <span>06</span> Need Hotel Suggestions?
-                        </label>
-                        <select id="aiIncludeHotels" class="ai-select" onchange="toggleHotelTierVisibility()">
-                            <option value="yes" selected>🏨 Yes — Suggest Hotels Near Places &amp; Map</option>
-                            <option value="no">🚫 No — I Already Have Stay Arranged</option>
-                        </select>
-                    </div>
-
-                    <div class="ai-input-group" id="aiHotelTierGroup">
-                        <label for="aiHotelTier" class="planner-step-label">
-                            <span>07</span> Preferred Hotel Type
-                        </label>
+                <div class="ai-input-group">
+                    <label for="aiIncludeHotels" class="planner-step-label"><span>6</span> Hotel Preference</label>
+                    <select id="aiIncludeHotels" class="ai-select" onchange="toggleHotelTierVisibility()" style="margin-bottom: 10px;">
+                        <option value="yes" selected>🏨 Suggest Hotels &amp; Map</option>
+                        <option value="no">🚫 Own Stay (No Hotel)</option>
+                    </select>
+                    <div id="aiHotelTierGroup" style="display: flex;">
                         <select id="aiHotelTier" class="ai-select">
-                            <option value="auto" selected>✨ Auto (Best Match for My Budget)</option>
+                            <option value="auto" selected>✨ Auto (Match My Budget)</option>
                             <option value="budget">🎒 Budget Hostel / Homestay</option>
                             <option value="comfort">🏨 3★ Comfort Hotel</option>
-                            <option value="boutique">🏰 4★ Boutique / Heritage Haveli</option>
-                            <option value="luxury">👑 5★ Luxury Palace / Resort</option>
+                            <option value="boutique">🏰 4★ Boutique / Heritage</option>
+                            <option value="luxury">👑 5★ Luxury Palace</option>
                         </select>
                     </div>
                 </div>
-
-                <button type="submit" id="aiGenerateBtn" class="btn-gold ai-submit-btn">
-                    <span>✦ Generate AI Budget Journey</span>
-                    <span>→</span>
-                </button>
-            </form>
-
-            <!-- Live AI Budget Preview Sidebar -->
-            <div class="planner-preview-card" id="plannerPreview">
-                <div class="preview-badge" id="previewBadge">AI Budget Optimizer Ready</div>
-                <h4 class="preview-title" id="previewTitle">Smart Budget Tier Preview</h4>
-                <p id="previewSubtitle" style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem; line-height: 1.6;">
-                    Adjust your days and budget to preview your travel tier, daily allowance, and what our AI will craft for you.
-                </p>
-
-                <div class="ai-live-metrics">
-                    <div class="ai-metric-box">
-                        <span class="ai-metric-label">Travel Tier</span>
-                        <span class="ai-metric-val" id="liveTierBadge">Smart Comfort</span>
-                    </div>
-                    <div class="ai-metric-box">
-                        <span class="ai-metric-label">Daily Allowance</span>
-                        <span class="ai-metric-val" id="liveDailyBudget">₹5,000 / day</span>
-                    </div>
-                </div>
-
-                <ul class="preview-itinerary-list" id="previewList">
-                    <li>Best budget-matched places in your chosen state or across India</li>
-                    <li>Complete day-by-day itinerary with stay, food &amp; transit tips</li>
-                    <li>Visual budget allocation chart (Stay, Travel, Food, Tickets)</li>
-                    <li>Smart packing checklist of necessary items to keep with you</li>
-                    <li>1-Click PNG Chart Download &amp; Printable PDF Dossier</li>
-                </ul>
-
-                <div class="price-row">
-                    <div>
-                        <div class="price-label">Target Total Budget</div>
-                        <div style="font-size: 0.75rem; color: var(--text-muted);" id="liveMetaLine">5 Days • All India</div>
-                    </div>
-                    <div class="price-val" id="previewPrice">₹25,000</div>
-                </div>
             </div>
-        </div>
+
+            <!-- Compact 1-Line Live Summary Bar -->
+            <div class="ai-compact-preview">
+                <span>Tier: <strong id="liveTierBadge">Smart Comfort</strong></span>
+                <span>Daily: <strong id="liveDailyBudget">₹5,000 / day</strong></span>
+                <span id="liveMetaLine">5 Days • All India</span>
+                <span class="ai-compact-price" id="previewPrice">₹25,000</span>
+            </div>
+
+            <button type="submit" id="aiGenerateBtn" class="btn-gold ai-submit-btn">
+                <span>✦ Create My AI Trip</span>
+                <span>→</span>
+            </button>
+        </form>
     </div>
 
     <!-- SAME-PAGE AI PREPARED JOURNEY CHART & ESSENTIALS DOSSIER -->

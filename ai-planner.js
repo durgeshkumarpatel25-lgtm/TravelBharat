@@ -793,12 +793,6 @@ function renderAIPlanResult(plan) {
                     <p class="ai-dossier-summary">${escapeHTML(plan.summary)}</p>
                 </div>
                 <div class="ai-download-actions no-print">
-                    <button type="button" class="btn-gold ai-action-btn" onclick="downloadAIChartPNG()">
-                        <span>⬇ Download Chart (PNG)</span>
-                    </button>
-                    <button type="button" class="btn-outline ai-action-btn" onclick="window.print()">
-                        <span>🖨️ Print / Save PDF</span>
-                    </button>
                     <a id="aiWaShareLink" href="https://wa.me/917489771078?text=${waSummary}" target="_blank" class="btn-outline ai-action-btn">
                         <span>💬 Share on WhatsApp</span>
                     </a>
@@ -912,11 +906,11 @@ function renderAIPlanResult(plan) {
             </div>
 
             ${(plan.includeHotels !== false && plan.suggestedHotels && plan.suggestedHotels.length > 0) ? `
-            <!-- 2B. AI SUGGESTED HOTELS & INTERACTIVE MAP -->
+            <!-- 2B. INTERACTIVE DESTINATION & HOTEL MAP -->
             <div class="ai-block">
                 <div class="ai-block-head">
-                    <h4>🏨 AI Suggested Hotels &amp; Interactive Map</h4>
-                    <span class="ai-block-sub">Stays near your places • ₹${Math.round(b.stay / Math.max(1, plan.days)).toLocaleString("en-IN")}/night budget</span>
+                    <h4>🗺️ Interactive Place &amp; Hotel Map</h4>
+                    <span class="ai-block-sub">Tap "📍 Map" on any place or day below to locate hotels</span>
                 </div>
 
                 <div class="ai-map-wrapper no-print">
@@ -932,27 +926,6 @@ function renderAIPlanResult(plan) {
                         src="https://maps.google.com/maps?q=${encodeURIComponent(plan.suggestedHotels[0].mapQuery || plan.stateLabel)}&t=&z=13&ie=UTF8&iwloc=&output=embed"
                         title="TravelBharat Interactive Hotel & Place Map">
                     </iframe>
-                </div>
-
-                <div class="ai-places-grid" style="margin-top: 1.25rem;">
-                    ${plan.suggestedHotels.map((h, idx) => `
-                        <div class="ai-place-card ai-hotel-card" id="aiHotelCard-${idx}">
-                            <div class="ai-place-body">
-                                <div class="ai-place-meta">
-                                    <span>${escapeHTML(h.type || "Comfort Stay")}</span>
-                                    <span style="color: var(--gold-primary);">★ ${(h.rating || 4.7).toFixed(2)}</span>
-                                </div>
-                                <h5>${escapeHTML(h.name)}</h5>
-                                <p style="margin-bottom:4px;"><strong>Near:</strong> ${escapeHTML(h.nearPlace)} (${escapeHTML(h.city)})</p>
-                                <p>${escapeHTML(h.amenities || "Wi-Fi • Breakfast • Prime Location")}</p>
-                                <div class="ai-place-cost">Est. Stay: <strong>₹${(h.pricePerNight || 0).toLocaleString("en-IN")} / night</strong></div>
-                                <div class="ai-hotel-actions no-print">
-                                    <button type="button" class="ai-pill-btn" onclick="focusMapLocation('${escapeHTML((h.mapQuery || (h.name + ' ' + h.city)).replace(/'/g, ''))}')">📍 Map</button>
-                                    <button type="button" class="ai-pill-btn ai-hotel-select-btn" id="aiHotelBtn-${idx}" onclick="selectPreferredHotel(${idx}, '${escapeHTML(h.name.replace(/'/g, ''))}')">Select Hotel</button>
-                                </div>
-                            </div>
-                        </div>
-                    `).join("")}
                 </div>
             </div>
             ` : ""}
@@ -1276,14 +1249,26 @@ function recalculateFinalTripSummary() {
                 `).join("")}
             </div>
 
-            <div class="ai-download-actions no-print" style="margin-top: 1.25rem; justify-content: flex-end;">
-                <button type="button" class="btn-gold ai-action-btn" onclick="downloadAIChartPNG()">
-                    <span>⬇ Download Final Trip (Image)</span>
-                </button>
-                <button type="button" class="btn-outline ai-action-btn" onclick="window.print()">
-                    <span>🖨️ Download Final Trip (PDF)</span>
-                </button>
+            ${plan.isFinalized ? `
+            <div class="ai-final-download-box no-print">
+                <div class="ai-final-download-text">
+                    <strong>🎉 Your Final Trip Plan is Ready!</strong>
+                    <span>Download your complete trip chart with selected per-day hotels &amp; route costs.</span>
+                </div>
+                <div class="ai-download-actions">
+                    <button type="button" class="btn-gold ai-action-btn" onclick="downloadAIChartPNG()">
+                        <span>⬇ Download Final Trip (Image)</span>
+                    </button>
+                    <button type="button" class="btn-outline ai-action-btn" onclick="downloadFinalTripPDF()">
+                        <span>🖨️ Download Final Trip (PDF)</span>
+                    </button>
+                </div>
             </div>
+            ` : `
+            <div class="ai-final-pending-hint no-print">
+                👆 Choose your per-day hotels above and click <strong>"✦ Submit &amp; Finalize Budget Trip"</strong> to unlock your Final Trip PDF &amp; Image Download.
+            </div>
+            `}
         `;
     }
 
@@ -1335,6 +1320,162 @@ function selectPreferredHotel(idx, hotelName) {
         const h = currentAIPlan.suggestedHotels[idx];
         focusMapLocation(h.mapQuery || `${h.name}, ${h.city}`);
     }
+}
+
+// Guaranteed Clean White-Paper PDF Export via Isolated Print Document
+function downloadFinalTripPDF() {
+    if (!currentAIPlan) return;
+    const plan = currentAIPlan;
+    const b = plan.budgetBreakdown || {};
+    const ft = plan.finalTotals || {
+        totalHotelCost: b.stay || 0,
+        totalRouteCost: b.transport || 0,
+        totalFoodActCost: (b.food || 0) + (b.activities || 0),
+        grandTotal: plan.budget,
+        diff: 0
+    };
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHTML(plan.travelerName)} - TravelBharat Final Trip Plan</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; background: #ffffff; padding: 24px; line-height: 1.5; }
+    .header { border-bottom: 3px solid #b88636; padding-bottom: 14px; margin-bottom: 18px; }
+    .brand { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: #9e7534; text-transform: uppercase; }
+    h1 { font-size: 24px; color: #0f172a; margin: 4px 0 6px; }
+    .summary { font-size: 13px; color: #334155; }
+    .pill-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 16px 0; }
+    .pill { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 10px; background: #f8fafc; }
+    .pill small { display: block; font-size: 10px; text-transform: uppercase; color: #64748b; }
+    .pill strong { font-size: 13px; color: #0f172a; }
+    h2 { font-size: 16px; color: #0f172a; border-left: 4px solid #b88636; padding-left: 10px; margin: 20px 0 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; background: #f8fafc; }
+    .box small { display: block; font-size: 11px; color: #475569; }
+    .box strong { font-size: 15px; color: #0f172a; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+    th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 700; color: #0f172a; }
+    .places-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .place-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; break-inside: avoid; }
+    .place-box h3 { font-size: 14px; margin-bottom: 4px; }
+    .place-box p { font-size: 12px; color: #334155; }
+    .ess-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .ess-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px; break-inside: avoid; }
+    .ess-box h3 { font-size: 13px; margin-bottom: 6px; color: #9e7534; }
+    .ess-box li { font-size: 11px; margin-left: 16px; margin-bottom: 3px; color: #334155; }
+    .note { background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 8px 12px; border-radius: 6px; font-size: 12px; margin-bottom: 12px; }
+    @media print { body { padding: 0; } }
+</style>
+</head>
+<body>
+    <div class="header">
+        <div class="brand">TravelBharat Elite • AI Budget Journey Dossier</div>
+        <h1>${escapeHTML(plan.travelerName)}'s ${escapeHTML(plan.targetPlace || plan.stateLabel)} Expedition</h1>
+        <p class="summary">${escapeHTML(plan.summary)}</p>
+    </div>
+
+    <div class="pill-row">
+        <div class="pill"><small>Traveler</small><strong>${escapeHTML(plan.travelerName)}</strong></div>
+        <div class="pill"><small>Category</small><strong>${escapeHTML(plan.categoryLabel)}</strong></div>
+        <div class="pill"><small>Duration</small><strong>${plan.days} Days</strong></div>
+        <div class="pill"><small>Target Budget</small><strong>₹${plan.budget.toLocaleString("en-IN")}</strong></div>
+        <div class="pill"><small>AI Tier</small><strong>${escapeHTML(plan.tierName)}</strong></div>
+    </div>
+
+    <h2>Final Confirmed Cost &amp; Stay Summary</h2>
+    ${plan.optimizationNote ? `<div class="note">✓ ${escapeHTML(plan.optimizationNote)}</div>` : ""}
+    <div class="grid-4">
+        <div class="box"><small>Total Hotel Cost</small><strong>₹${ft.totalHotelCost.toLocaleString("en-IN")}</strong></div>
+        <div class="box"><small>Travelling &amp; Route Cost</small><strong>₹${ft.totalRouteCost.toLocaleString("en-IN")}</strong></div>
+        <div class="box"><small>Food &amp; Entry Tickets</small><strong>₹${ft.totalFoodActCost.toLocaleString("en-IN")}</strong></div>
+        <div class="box"><small>Final Grand Total</small><strong>₹${ft.grandTotal.toLocaleString("en-IN")}</strong></div>
+    </div>
+
+    <h2>Best Suggested Places</h2>
+    <div class="places-grid">
+        ${(plan.suggestedPlaces || []).map(p => `
+            <div class="place-box">
+                <h3>${escapeHTML(p.title)} (${escapeHTML(p.city ? p.city + ", " : "")}${escapeHTML(p.state)})</h3>
+                <p>${escapeHTML(p.reason)}</p>
+                <p style="margin-top:4px;"><strong>Est. Cost:</strong> ₹${(p.estimatedCost || 0).toLocaleString("en-IN")} • ★ ${(p.rating || 4.9).toFixed(2)}</p>
+            </div>
+        `).join("")}
+    </div>
+
+    <h2>Day-by-Day Itinerary, Route Cost &amp; Selected Hotels</h2>
+    <table>
+        <thead>
+            <tr>
+                <th style="width:60px;">Day</th>
+                <th>Route &amp; Schedule</th>
+                <th style="width:170px;">Selected Hotel</th>
+                <th style="width:95px;">Route Cost</th>
+                <th style="width:95px;">Day Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${(plan.itinerary || []).map((day, idx) => {
+                const chosenIdx = selectedDayHotels[idx] !== undefined ? selectedDayHotels[idx] : -1;
+                const opt = chosenIdx >= 0 && day.hotelOptions ? day.hotelOptions[chosenIdx] : null;
+                const hCost = opt ? (opt.pricePerNight || 0) : 0;
+                const rCost = day.travelCost || 0;
+                const fCost = day.foodAndActivityCost || 0;
+                const dTotal = hCost + rCost + fCost;
+                return `
+                <tr>
+                    <td><strong>Day ${day.day}</strong></td>
+                    <td>
+                        <strong>${escapeHTML(day.title)}</strong><br>
+                        <small><em>Route:</em> ${escapeHTML(day.route || "")} (${escapeHTML(day.transitMode || "")})</small><br>
+                        • Morning: ${escapeHTML(day.morning)}<br>
+                        • Afternoon: ${escapeHTML(day.afternoon)}<br>
+                        • Evening: ${escapeHTML(day.evening)}
+                    </td>
+                    <td>${opt ? `${escapeHTML(opt.name)}<br><strong>₹${hCost.toLocaleString("en-IN")}/night</strong>` : "Own Stay (₹0)"}</td>
+                    <td>₹${rCost.toLocaleString("en-IN")}</td>
+                    <td><strong>₹${dTotal.toLocaleString("en-IN")}</strong></td>
+                </tr>`;
+            }).join("")}
+        </tbody>
+    </table>
+
+    <h2>Necessary Things to Keep With Yourself</h2>
+    <div class="ess-grid">
+        ${(plan.essentials || []).map(g => `
+            <div class="ess-box">
+                <h3>${escapeHTML(g.category)}</h3>
+                <ul>${(g.items || []).map(it => `<li>${escapeHTML(it)}</li>`).join("")}</ul>
+            </div>
+        `).join("")}
+    </div>
+</body>
+</html>`;
+
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(html);
+    doc.close();
+
+    setTimeout(() => {
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+        setTimeout(() => {
+            if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+        }, 1500);
+    }, 250);
 }
 
 // High-Resolution PNG Journey Chart Generator (100% Client-Side Canvas)
