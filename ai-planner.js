@@ -113,41 +113,31 @@ function populateUnifiedStateDropdown() {
 }
 
 function enforceHotelBudgetConstraints() {
+    // Allow user to enter any budget freely; show an advisory note only if budget is very tight for chosen tier
     const days = Math.max(1, parseInt(document.getElementById("aiDays")?.value, 10) || 5);
     const includeHotels = (document.getElementById("aiIncludeHotels")?.value || "yes") === "yes";
     const hotelTier = document.getElementById("aiHotelTier")?.value || "auto";
     const budgetEl = document.getElementById("aiBudget");
     const hintEl = document.getElementById("aiBudgetConstraintHint");
 
-    const minDaily = includeHotels ? (HOTEL_TIER_MIN_DAILY[hotelTier] || 1200) : 1000;
-    const minTotal = minDaily * days;
-
     if (budgetEl) {
-        budgetEl.min = minTotal;
-        const currentVal = parseInt(budgetEl.value, 10) || 0;
-        if (currentVal < minTotal) {
-            budgetEl.value = minTotal;
-        }
+        budgetEl.min = 500;
     }
 
-    // Disable incompatible low-budget preset pills for selected hotel tier & duration
     document.querySelectorAll(".ai-budget-pill").forEach(btn => {
-        const presetVal = parseInt(btn.getAttribute("data-budget"), 10) || 0;
-        if (presetVal < minTotal) {
-            btn.disabled = true;
-            btn.classList.add("disabled");
-            btn.title = `Requires at least ₹${minTotal.toLocaleString("en-IN")} for ${days} days (${hotelTier} stay)`;
-        } else {
-            btn.disabled = false;
-            btn.classList.remove("disabled");
-            btn.title = "";
-        }
+        btn.disabled = false;
+        btn.classList.remove("disabled");
+        btn.title = "";
     });
 
+    const minDaily = includeHotels ? (HOTEL_TIER_MIN_DAILY[hotelTier] || 1200) : 800;
+    const recommendedMin = minDaily * days;
+    const currentVal = parseInt(budgetEl?.value, 10) || 0;
+
     if (hintEl) {
-        if (includeHotels && hotelTier !== "auto") {
+        if (includeHotels && hotelTier !== "auto" && currentVal > 0 && currentVal < recommendedMin) {
             hintEl.style.display = "block";
-            hintEl.innerText = `Minimum budget for ${days} ${days === 1 ? "day" : "days"} with ${hotelTier.toUpperCase()} stay: ₹${minTotal.toLocaleString("en-IN")} (₹${minDaily.toLocaleString("en-IN")}/day)`;
+            hintEl.innerText = `Tip: Recommended budget for ${days} days with ${hotelTier.toUpperCase()} stay is ~₹${recommendedMin.toLocaleString("en-IN")}, or AI will optimize stays to fit ₹${currentVal.toLocaleString("en-IN")}.`;
         } else {
             hintEl.style.display = "none";
         }
@@ -330,7 +320,7 @@ async function handleAIPlanSubmit(e) {
     const name = (document.getElementById("aiTravelerName")?.value || "Traveler").trim();
     const category = document.getElementById("aiCategory")?.value || "all";
     const days = Math.max(1, Math.min(30, parseInt(document.getElementById("aiDays")?.value, 10) || 5));
-    const budget = Math.max(1500, parseInt(document.getElementById("aiBudget")?.value, 10) || 25000);
+    const budget = Math.max(500, parseInt(document.getElementById("aiBudget")?.value, 10) || 25000);
     const state = document.getElementById("aiState")?.value || "india";
     const includeHotels = (document.getElementById("aiIncludeHotels")?.value || "yes") === "yes";
     const hotelTier = document.getElementById("aiHotelTier")?.value || "auto";
@@ -535,19 +525,55 @@ function getCandidatePlaces(state, category) {
     return unique;
 }
 
+function getPlaceCostFactor(place, dayIdx, totalDays) {
+    const text = `${place?.title || ""} ${place?.city || ""} ${place?.state || ""} ${place?.category || ""}`.toLowerCase();
+    let placeFactor = 1.0;
+    if (/ladakh|andaman|udaipur|jaisalmer|kerala|alleppey|kanha|goa/.test(text)) placeFactor = 1.18;
+    else if (/spiti|manali|coorg|darjeeling|sikkim|taj|jaipur|kutch/.test(text)) placeFactor = 1.08;
+    else if (/varanasi|rishikesh|hampi|puri|mainpat|sirpur|chhattisgarh|odisha/.test(text)) placeFactor = 0.86;
+
+    // Day-role variation: Day 1 has higher arrival transit; middle days have higher activity/sightseeing; last day is lighter
+    let travelMult = 1.0;
+    let activityMult = 1.0;
+    let stayMult = 1.0;
+    if (dayIdx === 0) {
+        travelMult = 1.28;
+        activityMult = 0.85;
+        stayMult = 1.05;
+    } else if (dayIdx === totalDays - 1 && totalDays > 1) {
+        travelMult = 1.15;
+        activityMult = 0.72;
+        stayMult = 0.82;
+    } else {
+        const wave = ((dayIdx % 3) - 1) * 0.12; // -0.12, 0, +0.12
+        travelMult = 0.85 + wave;
+        activityMult = 1.15 - wave * 0.5;
+        stayMult = 1.0 + wave * 0.6;
+    }
+
+    return {
+        placeFactor,
+        travelMult: placeFactor * travelMult,
+        activityMult: placeFactor * activityMult,
+        stayMult: placeFactor * stayMult
+    };
+}
+
 function buildFallbackHotels(suggestedPlaces, stayBudget, days, hotelTier) {
-    const perNight = Math.max(700, Math.round(stayBudget / Math.max(1, days)));
+    const baseNight = Math.max(500, Math.round(stayBudget / Math.max(1, days)));
     const tierMap = {
         budget: "Budget Hostel / Homestay",
         comfort: "3★ Comfort Hotel",
         boutique: "4★ Boutique Heritage",
         luxury: "5★ Luxury Palace"
     };
-    const typeLabel = tierMap[hotelTier] || (perNight < 2500 ? "Budget Hostel / Homestay" : perNight < 5500 ? "3★ Comfort Hotel" : "4★ Heritage Resort");
+    const typeLabel = tierMap[hotelTier] || (baseNight < 2500 ? "Budget Hostel / Homestay" : baseNight < 5500 ? "3★ Comfort Hotel" : "4★ Heritage Resort");
 
-    return (suggestedPlaces || []).slice(0, 4).map(p => {
+    return (suggestedPlaces || []).slice(0, 4).map((p, idx) => {
         const city = p.city || p.state || "India";
         const stateTitle = p.state || "India";
+        const { stayMult } = getPlaceCostFactor(p, idx, Math.max(2, (suggestedPlaces || []).length));
+        const perNight = Math.max(450, Math.round((baseNight * stayMult) / 50) * 50);
         const name = perNight >= 2500 ? `The ${city} ${typeLabel.split(" ")[0]} Retreat` : `${city} Traveler's Homestay`;
         return {
             name,
@@ -567,29 +593,27 @@ function ensureDayDetails(plan, hotelTier) {
     if (!plan || !Array.isArray(plan.itinerary)) return;
     const days = Math.max(1, plan.days || plan.itinerary.length);
     const b = plan.budgetBreakdown || computeBudgetBreakdown(plan.budget, plan.category);
-    const defaultTravel = Math.round((b.transport || plan.budget * 0.25) / days);
-    const defaultFoodAct = Math.round(((b.food || 0) + (b.activities || 0)) / days);
-    const defaultStay = maxStay(b.stay, days);
-
-    function maxStay(stayTotal, dCount) {
-        return Math.max(700, Math.round((stayTotal || plan.budget * 0.35) / dCount));
-    }
+    const baseTravel = Math.round((b.transport || plan.budget * 0.25) / days);
+    const baseFoodAct = Math.round(((b.food || 0) + (b.activities || 0)) / days);
+    const baseStay = Math.max(500, Math.round((b.stay || plan.budget * 0.35) / days));
 
     plan.itinerary.forEach((day, idx) => {
         const place = (plan.suggestedPlaces && plan.suggestedPlaces[idx % plan.suggestedPlaces.length]) || {};
         const city = place.city || plan.stateLabel || "India";
         const placeTitle = place.title || day.title || city;
+        const { travelMult, activityMult, stayMult } = getPlaceCostFactor(place, idx, days);
 
         if (!day.route) day.route = `${idx === 0 ? "Arrival" : "Local Transit"} → ${placeTitle} (${city})`;
         if (!day.transitMode) day.transitMode = plan.tier?.transportType?.split(",")[0] || "Cab / Local Transit";
-        if (typeof day.travelCost !== "number") day.travelCost = defaultTravel;
-        if (typeof day.foodAndActivityCost !== "number") day.foodAndActivityCost = defaultFoodAct;
+        if (typeof day.travelCost !== "number") day.travelCost = Math.max(200, Math.round((baseTravel * travelMult) / 25) * 25);
+        if (typeof day.foodAndActivityCost !== "number") day.foodAndActivityCost = Math.max(300, Math.round((baseFoodAct * activityMult) / 25) * 25);
 
+        const dayStay = Math.max(450, Math.round((baseStay * stayMult) / 50) * 50);
         if (!Array.isArray(day.hotelOptions) || day.hotelOptions.length === 0) {
             day.hotelOptions = [
-                { name: `${city} Budget Homestay`, type: "Budget Stay", pricePerNight: Math.max(600, Math.round(defaultStay * 0.65)), rating: 4.4, mapQuery: `budget hotel near ${placeTitle}, ${city}` },
-                { name: `The ${city} Comfort Inn`, type: "3★ Comfort Hotel", pricePerNight: defaultStay, rating: 4.7, mapQuery: `hotel near ${placeTitle}, ${city}` },
-                { name: `Royal ${city} Heritage Haveli`, type: "4★/5★ Luxury Stay", pricePerNight: Math.round(defaultStay * 1.45), rating: 4.9, mapQuery: `luxury hotel near ${placeTitle}, ${city}` }
+                { name: `${city} Budget Homestay`, type: "Budget Stay", pricePerNight: Math.max(400, Math.round((dayStay * 0.65) / 50) * 50), rating: 4.4, mapQuery: `budget hotel near ${placeTitle}, ${city}` },
+                { name: `The ${city} Comfort Inn`, type: "3★ Comfort Hotel", pricePerNight: dayStay, rating: 4.7, mapQuery: `hotel near ${placeTitle}, ${city}` },
+                { name: `Royal ${city} Heritage Haveli`, type: "4★/5★ Luxury Stay", pricePerNight: Math.round((dayStay * 1.45) / 50) * 50, rating: 4.9, mapQuery: `luxury hotel near ${placeTitle}, ${city}` }
             ];
         }
     });
@@ -612,8 +636,10 @@ function buildSmartAIPlan({ name, category, days, budget, state, includeHotels =
         });
     }
     const placeCount = Math.min(candidates.length, Math.max(3, Math.min(6, Math.ceil(days / 1.5))));
+    const basePlaceCost = (breakdown.activities + breakdown.transport * 0.4) / placeCount;
     const selectedPlaces = candidates.slice(0, placeCount).map((p, idx) => {
-        const estCost = Math.round((breakdown.activities + breakdown.transport * 0.4) / placeCount);
+        const { placeFactor } = getPlaceCostFactor(p, idx, placeCount);
+        const estCost = Math.max(250, Math.round((basePlaceCost * placeFactor) / 50) * 50);
         return {
             title: p.title || p.name,
             state: formatStateLabel(p.state),
@@ -635,9 +661,10 @@ function buildSmartAIPlan({ name, category, days, budget, state, includeHotels =
         const placeName = focusPlace ? focusPlace.title : stateLabel;
         const cityNote = focusPlace && focusPlace.city ? ` (${focusPlace.city})` : "";
         const city = focusPlace?.city || stateLabel;
-        const dailyTravel = Math.round(breakdown.transport / Math.max(1, days));
-        const dailyFoodAct = Math.round((breakdown.food + breakdown.activities) / Math.max(1, days));
-        const dailyStay = Math.max(700, Math.round(breakdown.stay / Math.max(1, days)));
+        const { travelMult, activityMult, stayMult } = getPlaceCostFactor(focusPlace, d - 1, days);
+        const dailyTravel = Math.max(200, Math.round(((breakdown.transport / Math.max(1, days)) * travelMult) / 25) * 25);
+        const dailyFoodAct = Math.max(300, Math.round((((breakdown.food + breakdown.activities) / Math.max(1, days)) * activityMult) / 25) * 25);
+        const dailyStay = Math.max(450, Math.round(((breakdown.stay / Math.max(1, days)) * stayMult) / 50) * 50);
 
         let morning = "";
         let afternoon = "";

@@ -38,7 +38,7 @@
             <span>Create Journey</span>
             <span>✦</span>
         </a>
-        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Navigation">☰</button>
+        <button class="menu-toggle" id="menuToggle" onclick="toggleMobileMenu()" aria-label="Toggle Navigation">☰</button>
     </div>
 </header>
 
@@ -50,38 +50,38 @@
 
     <div class="hero-content">
         <div class="hero-badge-container">
-            <span class="gold-badge">The Sovereign Voyage Across Incredible Bharat</span>
+            <span class="gold-badge">Explore Incredible India on Your Budget</span>
         </div>
 
         <h1>
-            India Awaits Your <br>
-            <span class="text-gold">Grand Discovery.</span>
+            Plan Your Dream <br>
+            <span class="text-gold">India Trip.</span>
         </h1>
 
         <p class="hero-subtitle">
-            Unveil private royal fortresses, sacred Himalayan peaks, secluded tropical backwaters, and timeless heritage curated for the discerning world traveler.
+            Discover famous heritage forts, peaceful hill stations, holy temples, and scenic beaches across India—planned easily around your budget.
         </p>
 
-        <!-- $500K CONCIERGE SEARCH DOCK -->
+        <!-- SEARCH DOCK -->
         <div class="concierge-dock">
             <div class="dock-field">
                 <span class="dock-icon">📍</span>
                 <div class="dock-label-group">
-                    <span class="dock-label">Destination / Region</span>
-                    <input type="text" id="searchInput" class="dock-input" placeholder="Search places, states, themes...">
+                    <span class="dock-label">Where to Go</span>
+                    <input type="text" id="searchInput" class="dock-input" placeholder="Search places, states, or cities...">
                 </div>
             </div>
 
             <div class="dock-field">
                 <span class="dock-icon">🏛️</span>
                 <div class="dock-label-group">
-                    <span class="dock-label">Experience Theme</span>
+                    <span class="dock-label">Trip Type</span>
                     <select id="themeSelect" class="dock-select">
-                        <option value="all">All Experiences</option>
-                        <option value="heritage">Royal Heritage & Forts</option>
-                        <option value="nature">Untouched Nature & Wildlife</option>
-                        <option value="adventure">Alpine Adventure & Passes</option>
-                        <option value="spiritual">Sacred Spiritual Sanctuaries</option>
+                        <option value="all">All Types</option>
+                        <option value="heritage">Heritage &amp; Forts</option>
+                        <option value="nature">Nature &amp; Wildlife</option>
+                        <option value="adventure">Mountains &amp; Adventure</option>
+                        <option value="spiritual">Temples &amp; Spiritual</option>
                     </select>
                 </div>
             </div>
@@ -89,7 +89,7 @@
             <div class="dock-field">
                 <span class="dock-icon">📅</span>
                 <div class="dock-label-group">
-                    <span class="dock-label">Ideal Season</span>
+                    <span class="dock-label">Best Season</span>
                     <select id="seasonSelect" class="dock-select">
                         <option value="all">Any Season</option>
                         <option value="winter">Winter (Oct - Mar)</option>
@@ -100,7 +100,7 @@
             </div>
 
             <button class="btn-gold dock-btn" id="searchSubmitBtn" onclick="handleDockSearch()">
-                <span>Explore</span>
+                <span>Search</span>
                 <span>→</span>
             </button>
         </div>
@@ -123,19 +123,19 @@
     <div class="stats-grid">
         <div class="stat-card reveal">
             <div class="stat-number">28+</div>
-            <div class="stat-label">Sovereign States & Regions</div>
+            <div class="stat-label">Indian States &amp; Regions</div>
         </div>
         <div class="stat-card reveal">
             <div class="stat-number">1,200+</div>
-            <div class="stat-label">Curated Heritage Estates</div>
+            <div class="stat-label">Popular Places &amp; Stays</div>
         </div>
         <div class="stat-card reveal">
             <div class="stat-number">99.8%</div>
-            <div class="stat-label">Traveler Satisfaction Rate</div>
+            <div class="stat-label">Happy Travelers</div>
         </div>
         <div class="stat-card reveal">
             <div class="stat-number">24/7</div>
-            <div class="stat-label">White-Glove VIP Concierge</div>
+            <div class="stat-label">AI &amp; WhatsApp Help</div>
         </div>
     </div>
 </section>
@@ -143,9 +143,9 @@
 <!-- STATES STRIP & DISCOVERY -->
 <section id="states" style="background: var(--bg-void); position: relative;">
     <div class="section-header reveal active">
-        <span class="section-tag">Explore Regions</span>
-        <h2 class="section-title">Voyage Across The States</h2>
-        <p class="section-desc">From the regal desert palaces of Rajasthan to the celestial heights of Himachal, embark on regional journeys crafted with uncompromising distinction.</p>
+        <span class="section-tag">Explore by State</span>
+        <h2 class="section-title">Travel Across Indian States</h2>
+        <p class="section-desc">Pick a state to see its best tourist spots, ideal weather, and trip ideas—from Rajasthan's forts to Himachal's mountains.</p>
     </div>
 
     <!-- REGION FILTER BAR & CONTROLS -->
@@ -174,7 +174,7 @@
     <!-- DIRECTORY ACTION LINK -->
     <div style="text-align: center; margin-top: 35px;" class="reveal active">
         <a href="state.html?state=all" class="btn-outline" style="text-decoration: none; padding: 12px 28px; display: inline-flex; align-items: center; gap: 8px;">
-            <span>Browse Full Sovereign State Directory</span>
+            <span>View All States</span>
             <span>→</span>
         </a>
     </div>
@@ -183,22 +183,22 @@
 <!-- HANDPICKED DESTINATIONS GALLERY -->
 <section id="destinations" style="background: radial-gradient(ellipse 60% 40% at 50% 10%, rgba(16, 25, 46, 0.7) 0%, var(--bg-void) 100%);">
     <div class="section-header reveal">
-        <span class="section-tag">Handpicked Portfolios</span>
-        <h2 class="section-title">Curated Elite Escapes</h2>
-        <p class="section-desc">Immerse yourself in our private directory of world-famous monuments, mystical spiritual sanctums, and serene wilderness.</p>
+        <span class="section-tag">Top Places</span>
+        <h2 class="section-title">Best Places to Visit</h2>
+        <p class="section-desc">Browse famous monuments, hill stations, wildlife parks, and holy places—click "Make a Trip" on any place to plan your budget.</p>
     </div>
 
     <!-- FILTER BAR -->
     <div class="filter-bar-wrapper reveal">
         <div class="lux-filters">
-            <button class="filter-tab active" onclick="filterCategory('all')">All Portfolios</button>
-            <button class="filter-tab" onclick="filterCategory('heritage')">Royal Heritage</button>
-            <button class="filter-tab" onclick="filterCategory('nature')">Nature & Coast</button>
-            <button class="filter-tab" onclick="filterCategory('adventure')">High Adventure</button>
-            <button class="filter-tab" onclick="filterCategory('spiritual')">Spiritual Sanctuaries</button>
+            <button class="filter-tab active" onclick="filterCategory('all')">All Places</button>
+            <button class="filter-tab" onclick="filterCategory('heritage')">Heritage</button>
+            <button class="filter-tab" onclick="filterCategory('nature')">Nature &amp; Coast</button>
+            <button class="filter-tab" onclick="filterCategory('adventure')">Adventure</button>
+            <button class="filter-tab" onclick="filterCategory('spiritual')">Spiritual</button>
         </div>
         <div class="filter-meta">
-            Showing <span id="destinationCount">19</span> Signature Destinations
+            Showing <span id="destinationCount">19</span> Popular Places
         </div>
     </div>
 
@@ -208,12 +208,12 @@
     </div>
 </section>
 
-<!-- $500K SIGNATURE FEATURE: AI BUDGET JOURNEY ARCHITECT -->
+<!-- AI BUDGET TRIP PLANNER -->
 <section class="planner-section" id="planner">
     <div class="section-header reveal">
-        <span class="section-tag">✦ AI-Powered Travel Concierge</span>
-        <h2 class="section-title">AI Budget Journey Architect</h2>
-        <p class="section-desc">Enter your name, travel category, duration, budget, and preferred state (or All India) — our AI instantly crafts your complete budget-friendly itinerary, best places, packing essentials, and downloadable journey chart.</p>
+        <span class="section-tag">✦ Smart AI Trip Planner</span>
+        <h2 class="section-title">Plan Your Budget Trip</h2>
+        <p class="section-desc">Enter your name, trip type, days, state, and budget—our AI creates your day-by-day plan, hotel choices, route cost, packing list, and downloadable PDF/Image.</p>
     </div>
 
     <div class="planner-container reveal">
@@ -270,7 +270,7 @@
             <div class="ai-form-row">
                 <div class="ai-input-group">
                     <label for="aiBudget" class="planner-step-label"><span>5</span> Total Budget (₹ INR)</label>
-                    <input type="number" id="aiBudget" class="ai-input" min="1500" step="500" value="25000" required>
+                    <input type="number" id="aiBudget" class="ai-input" min="500" step="any" value="25000" required>
                     <div class="ai-quick-pills">
                         <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="10000" onclick="setAIBudget(10000)">₹10k</button>
                         <button type="button" class="ai-pill-btn ai-budget-pill" data-budget="25000" onclick="setAIBudget(25000)">₹25k</button>
@@ -320,47 +320,47 @@
     </div>
 </section>
 
-<!-- PILLARS OF SOVEREIGN TRAVEL -->
+<!-- WHY TRAVELBHARAT -->
 <section style="background: var(--bg-void);">
     <div class="section-header reveal">
-        <span class="section-tag">The Standard of Excellence</span>
-        <h2 class="section-title">The Sovereign Difference</h2>
-        <p class="section-desc">Why high-net-worth travelers, cultural enthusiasts, and global visionaries trust TravelBharat for their expeditions.</p>
+        <span class="section-tag">Why TravelBharat</span>
+        <h2 class="section-title">Simple &amp; Smart Trip Planning</h2>
+        <p class="section-desc">Everything you need to plan an affordable, stress-free trip across India in one place.</p>
     </div>
 
     <div class="pillars-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; max-width: 1300px; margin: 0 auto;">
         <div class="glass-card reveal" style="padding: 35px; border-radius: var(--radius-lg);">
-            <div style="font-size: 2.2rem; margin-bottom: 1.2rem; color: var(--gold-accent);">🏛️</div>
-            <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--text-pure); margin-bottom: 10px;">Private Historical Access</h3>
-            <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.7;">Skip lines and unlock private courtyards, historical archives, and secluded temples with renowned cultural scholars.</p>
+            <div style="font-size: 2.2rem; margin-bottom: 1.2rem; color: var(--gold-accent);">💰</div>
+            <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--text-pure); margin-bottom: 10px;">Fits Your Exact Budget</h3>
+            <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.7;">Enter any budget and get clear day-by-day costs for hotels, travel routes, food, and tickets.</p>
         </div>
 
         <div class="glass-card reveal" style="padding: 35px; border-radius: var(--radius-lg);">
-            <div style="font-size: 2.2rem; margin-bottom: 1.2rem; color: var(--gold-accent);">🛡️</div>
-            <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--text-pure); margin-bottom: 10px;">Dedicated Personal Butler</h3>
-            <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.7;">From luggage forwarding and dietary perfection to 24/7 route security, your travel concierge handles every microscopic detail.</p>
+            <div style="font-size: 2.2rem; margin-bottom: 1.2rem; color: var(--gold-accent);">🏨</div>
+            <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--text-pure); margin-bottom: 10px;">Per-Day Hotel Choices</h3>
+            <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.7;">Pick your hotel for each day of the trip, check its location on the map, and see live total costs.</p>
         </div>
 
         <div class="glass-card reveal" style="padding: 35px; border-radius: var(--radius-lg);">
-            <div style="font-size: 2.2rem; margin-bottom: 1.2rem; color: var(--gold-accent);">👑</div>
-            <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--text-pure); margin-bottom: 10px;">Living Royal Legacies</h3>
-            <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.7;">Dine with local royal custodians in Udaipur and Jaipur, savor recipes passed down for 14 generations.</p>
+            <div style="font-size: 2.2rem; margin-bottom: 1.2rem; color: var(--gold-accent);">🎒</div>
+            <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--text-pure); margin-bottom: 10px;">Smart Packing List</h3>
+            <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.7;">Get a checklist of clothes, documents, medicines, and essentials tailored to your destination.</p>
         </div>
 
         <div class="glass-card reveal" style="padding: 35px; border-radius: var(--radius-lg);">
-            <div style="font-size: 2.2rem; margin-bottom: 1.2rem; color: var(--gold-accent);">✈️</div>
-            <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--text-pure); margin-bottom: 10px;">Seamless Aviation & Transit</h3>
-            <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.7;">Charter helicopters directly to remote Himalayan shrines or board luxury bullet-proof vehicles on demand.</p>
+            <div style="font-size: 2.2rem; margin-bottom: 1.2rem; color: var(--gold-accent);">📄</div>
+            <h3 style="font-family: var(--font-heading); font-size: 1.25rem; color: var(--text-pure); margin-bottom: 10px;">Download PDF &amp; Image</h3>
+            <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.7;">Save your complete trip chart as a printable PDF or PNG image to keep with you offline.</p>
         </div>
     </div>
 </section>
 
-<!-- TESTIMONIALS / JOURNALS -->
+<!-- TESTIMONIALS / REVIEWS -->
 <section id="reviews" style="background: radial-gradient(circle at 50% 50%, rgba(16, 25, 46, 0.4) 0%, var(--bg-void) 100%);">
     <div class="section-header reveal">
-        <span class="section-tag">Traveler Journals</span>
-        <h2 class="section-title">Voices of Distinction</h2>
-        <p class="section-desc">Read reflections from global leaders, artists, and families who discovered India through our Created voyages.</p>
+        <span class="section-tag">Traveler Reviews</span>
+        <h2 class="section-title">What Travelers Say</h2>
+        <p class="section-desc">Stories from families, solo travelers, and couples who planned their India trips with TravelBharat.</p>
     </div>
 
     <div class="testimonials-grid">
@@ -421,43 +421,43 @@
                 </div>
                 <span class="logo-text">Travel<b>Bharat</b></span>
             </a>
-            <p>TravelBharat Elite is India's premier bespoke luxury travel and cultural curation concierge. We design sovereign journeys across 28 states, honoring five millennia of architectural and spiritual mastery.</p>
+            <p>TravelBharat helps you plan easy, budget-friendly trips across 28+ Indian states with AI itineraries, hotel suggestions, route costs, and packing checklists.</p>
         </div>
 
         <div>
-            <h4 class="footer-title">Navigation</h4>
+            <h4 class="footer-title">Quick Links</h4>
             <ul class="footer-links">
-                <li><a href="#hero">Grand Hero</a></li>
-                <li><a href="#states">Regional Portals</a></li>
-                <li><a href="#destinations">Created Escapes</a></li>
-                <li><a href="#planner">Bespoke Planner</a></li>
-                <li><a href="admin.html">Curator Dashboard</a></li>
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#states">States</a></li>
+                <li><a href="#destinations">Places</a></li>
+                <li><a href="#planner">Trip Planner</a></li>
+                <li><a href="admin.html">Admin Panel</a></li>
             </ul>
         </div>
 
         <div>
-            <h4 class="footer-title">Elite Services</h4>
+            <h4 class="footer-title">Popular Trip Types</h4>
             <ul class="footer-links">
-                <li><a href="?category=adventure&hotel=luxury#planner" onclick="prefillPlannerFromService(event, 'adventure', 'luxury')">Private Aviation Charter</a></li>
-                <li><a href="?category=heritage&hotel=luxury#planner" onclick="prefillPlannerFromService(event, 'heritage', 'luxury')">Palace Buyout Services</a></li>
-                <li><a href="?category=spiritual&hotel=boutique#planner" onclick="prefillPlannerFromService(event, 'spiritual', 'boutique')">Spiritual Char Dham Flights</a></li>
-                <li><a href="?category=nature&hotel=boutique#planner" onclick="prefillPlannerFromService(event, 'nature', 'boutique')">VIP Wildlife Expeditions</a></li>
-                <li><a href="?category=couple&hotel=luxury#planner" onclick="prefillPlannerFromService(event, 'couple', 'luxury')">Diplomatic Protocol Security</a></li>
+                <li><a href="?category=adventure&hotel=luxury#planner" onclick="prefillPlannerFromService(event, 'adventure', 'luxury')">Mountain &amp; Adventure Trips</a></li>
+                <li><a href="?category=heritage&hotel=luxury#planner" onclick="prefillPlannerFromService(event, 'heritage', 'luxury')">Royal Forts &amp; Palaces</a></li>
+                <li><a href="?category=spiritual&hotel=boutique#planner" onclick="prefillPlannerFromService(event, 'spiritual', 'boutique')">Spiritual &amp; Temple Tours</a></li>
+                <li><a href="?category=nature&hotel=boutique#planner" onclick="prefillPlannerFromService(event, 'nature', 'boutique')">Wildlife &amp; Nature Safaris</a></li>
+                <li><a href="?category=couple&hotel=luxury#planner" onclick="prefillPlannerFromService(event, 'couple', 'luxury')">Couple &amp; Honeymoon Trips</a></li>
             </ul>
         </div>
 
         <div class="footer-newsletter-col">
-            <h4 class="footer-title">The Sovereign Gazette</h4>
-            <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.7;">Subscribe to receive secret destination unveilings, private palace invitations, and seasonal cultural insights.</p>
+            <h4 class="footer-title">Travel Updates</h4>
+            <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.7;">Get new destination ideas, best-season alerts, and budget travel tips in your inbox.</p>
             <form class="newsletter-box" onsubmit="handleNewsletter(event)">
-                <input type="email" placeholder="Enter your private email" class="newsletter-input" required id="newsEmail">
+                <input type="email" placeholder="Enter your email" class="newsletter-input" required id="newsEmail">
                 <button type="submit" class="btn-gold" style="padding: 10px 22px; font-size: 0.8rem;">Join</button>
             </form>
         </div>
     </div>
 
     <div class="footer-bottom">
-        <p>© 2026 TravelBharat Elite. Handcrafted for Sovereign Excellence. All Rights Reserved.</p>
+        <p>© 2026 TravelBharat. All Rights Reserved.</p>
         <div class="social-links">
             <a href="https://www.instagram.com/incredibleindia/" target="_blank" rel="noopener noreferrer" class="social-link" title="Instagram">IG</a>
             <a href="https://x.com/incredibleindia" target="_blank" rel="noopener noreferrer" class="social-link" title="X / Twitter">TW</a>

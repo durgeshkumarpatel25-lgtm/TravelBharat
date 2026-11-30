@@ -63,13 +63,9 @@ document.addEventListener("DOMContentLoaded", () => {
         seasonSelect.addEventListener("change", handleDockSearch);
     }
 
-    // 4. Mobile Menu Toggle
-    const menuToggle = document.getElementById("menuToggle");
+    // 4. Mobile Menu Links Auto-Close
     const navLinks = document.getElementById("navLinks");
-    if (menuToggle && navLinks) {
-        menuToggle.addEventListener("click", () => {
-            navLinks.classList.toggle("open");
-        });
+    if (navLinks) {
         navLinks.querySelectorAll("a").forEach(link => {
             link.addEventListener("click", () => {
                 navLinks.classList.remove("open");
@@ -624,6 +620,14 @@ function initReveal() {
     }, { threshold: 0.08 });
 
     document.querySelectorAll(".reveal:not(.active)").forEach(el => observer.observe(el));
+}
+
+// 🔹 MOBILE MENU TOGGLE (Works immediately at top & when scrolled)
+function toggleMobileMenu() {
+    const navLinks = document.getElementById("navLinks");
+    if (navLinks) {
+        navLinks.classList.toggle("open");
+    }
 }
 
 // 🔹 UTILITIES
