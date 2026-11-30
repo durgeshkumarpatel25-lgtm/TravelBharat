@@ -607,6 +607,20 @@ window.addEventListener("scroll", () => {
         if (nav) nav.classList.remove("scrolled");
         if (btt) btt.classList.remove("visible");
     }
+
+    // Active Navbar Scroll Spy
+    const sections = document.querySelectorAll("section[id], footer[id]");
+    const scrollPos = window.scrollY + 130;
+    sections.forEach(sec => {
+        const top = sec.offsetTop;
+        const height = sec.offsetHeight;
+        const id = sec.getAttribute("id");
+        if (scrollPos >= top && scrollPos < top + height) {
+            document.querySelectorAll(".nav-links a").forEach(a => {
+                a.classList.toggle("active", a.getAttribute("href") === `#${id}`);
+            });
+        }
+    });
 });
 
 // 🔹 INTERSECTION OBSERVER FOR REVEALS

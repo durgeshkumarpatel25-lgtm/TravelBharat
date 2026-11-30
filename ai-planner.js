@@ -199,6 +199,12 @@ function setAIBudget(amount) {
     }
 }
 
+function setAIStepProgress(stepNum) {
+    document.querySelectorAll(".ai-step-chip").forEach((chip, idx) => {
+        chip.classList.toggle("active", idx + 1 <= stepNum);
+    });
+}
+
 function toggleHotelTierVisibility() {
     const inc = document.getElementById("aiIncludeHotels")?.value || "yes";
     const grp = document.getElementById("aiHotelTierGroup");
@@ -394,6 +400,7 @@ async function handleAIPlanSubmit(e) {
 
     renderAIPlanResult(plan);
     recalculateFinalTripSummary();
+    setAIStepProgress(2);
 
     if (btn) {
         btn.disabled = false;
@@ -1167,6 +1174,7 @@ function finalizeBudgetTrip() {
     }
 
     recalculateFinalTripSummary();
+    setAIStepProgress(3);
     const summaryEl = document.getElementById("aiFinalTripSummary");
     if (summaryEl) {
         summaryEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
