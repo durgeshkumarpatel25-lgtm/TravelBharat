@@ -517,8 +517,10 @@ button {
     -webkit-backdrop-filter: blur(28px) saturate(200%);
     border: 1px solid var(--gold-border);
     border-radius: var(--radius-xl);
-    padding: 12px 16px;
-    box-shadow: 0 35px 80px -15px rgba(0, 0, 0, 0.8), var(--shadow-glow);
+    background: linear-gradient(145deg, rgba(22, 34, 61, 0.92) 0%, rgba(11, 17, 32, 0.96) 100%);
+    border: 1px solid rgba(245, 208, 137, 0.38);
+    padding: 14px 18px;
+    box-shadow: 0 28px 70px -12px rgba(0, 0, 0, 0.85), 0 0 36px rgba(229, 184, 105, 0.16);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -533,37 +535,45 @@ button {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 18px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 12px 18px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(245, 208, 137, 0.24);
     border-radius: var(--radius-lg);
     transition: all 0.3s ease;
     text-align: left;
 }
 
+.dock-field:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(245, 208, 137, 0.45);
+}
+
 .dock-field:focus-within {
-    background: rgba(229, 184, 105, 0.08);
-    border-color: var(--gold-border);
-    box-shadow: 0 0 20px rgba(229, 184, 105, 0.15);
+    background: rgba(229, 184, 105, 0.14);
+    border-color: var(--gold-primary);
+    box-shadow: 0 0 22px rgba(229, 184, 105, 0.22);
 }
 
 .dock-icon {
-    font-size: 1.25rem;
-    color: var(--gold-accent);
+    font-size: 1.3rem;
+    color: var(--gold-primary);
+    flex-shrink: 0;
 }
 
 .dock-label-group {
     display: flex;
     flex-direction: column;
+    gap: 2px;
     flex: 1;
+    min-width: 0;
 }
 
 .dock-label {
-    font-size: 0.68rem;
+    font-size: 0.7rem;
     text-transform: uppercase;
-    letter-spacing: 1.5px;
+    letter-spacing: 1.4px;
     font-weight: 700;
-    color: var(--text-muted);
+    color: var(--gold-primary);
 }
 
 .dock-input {
@@ -571,14 +581,14 @@ button {
     border: none;
     outline: none;
     font-family: var(--font-sans);
-    font-size: 0.95rem;
-    color: var(--text-pure);
+    font-size: 0.96rem;
+    color: #ffffff;
     font-weight: 600;
     width: 100%;
 }
 
 .dock-input::placeholder {
-    color: rgba(203, 213, 225, 0.45);
+    color: rgba(241, 245, 249, 0.72);
     font-weight: 400;
 }
 
